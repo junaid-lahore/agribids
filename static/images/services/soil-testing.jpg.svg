@@ -1,0 +1,6 @@
+<svg width="300" height="200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="200" fill="#e7f5ff"/>
+  <text x="50%" y="50%" font-family="Arial" font-size="20" text-anchor="middle" fill="#0d6efd">Soil Testing Service</text>
+  <circle cx="150" cy="100" r="40" stroke="#0d6efd" stroke-width="2" fill="none"/>
+  <path d="M150,60 L150,140 M110,100 L190,100" stroke="#0d6efd" stroke-width="2"/>
+</svg>

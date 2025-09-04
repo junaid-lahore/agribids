@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f5f5f5" />
+  
+  <!-- Background with subtle pattern -->
+  <pattern id="farmPattern" patternUnits="userSpaceOnUse" width="50" height="50">
+    <rect width="50" height="50" fill="#f9f9f9" />
+    <path d="M0,0 L10,10 M40,0 L50,10 M0,40 L10,50 M40,40 L50,50" stroke="#f0f0f0" stroke-width="2" />
+  </pattern>
+  <rect width="400" height="300" fill="url(#farmPattern)" />
+  
+  <!-- Ice bed -->
+  <ellipse cx="200" cy="220" rx="180" ry="60" fill="#f0f8ff" />
+  <ellipse cx="200" cy="220" rx="180" ry="60" fill="#ffffff" opacity="0.5" />
+  
+  <!-- Ice cubes -->
+  <g fill="#ffffff" stroke="#e0e0e0" stroke-width="1">
+    <rect x="50" y="200" width="20" height="20" rx="2" opacity="0.7" />
+    <rect x="80" y="210" width="15" height="15" rx="2" opacity="0.7" />
+    <rect x="120" y="190" width="25" height="25" rx="2" opacity="0.7" />
+    <rect x="160" y="230" width="18" height="18" rx="2" opacity="0.7" />
+    <rect x="200" y="190" width="22" height="22" rx="2" opacity="0.7" />
+    <rect x="240" y="220" width="20" height="20" rx="2" opacity="0.7" />
+    <rect x="280" y="200" width="15" height="15" rx="2" opacity="0.7" />
+    <rect x="320" y="210" width="25" height="25" rx="2" opacity="0.7" />
+  </g>
+  
+  <!-- Main fish -->
+  <g transform="translate(200, 150)">
+    <!-- Fish body -->
+    <path d="M-80,0 C-60,-40 60,-40 80,0 C60,40 -60,40 -80,0 Z" fill="#4682b4" />
+    <path d="M-80,0 C-60,-40 60,-40 80,0 C60,40 -60,40 -80,0 Z" fill="#b0c4de" opacity="0.5" />
+    
+    <!-- Fish tail -->
+    <path d="M80,0 L110,-30 L110,30 Z" fill="#4682b4" />
+    <path d="M80,0 L110,-30 L110,30 Z" fill="#b0c4de" opacity="0.5" />
+    
+    <!-- Fish eye -->
+    <circle cx="-50" cy="-10" r="8" fill="#ffffff" />
+    <circle cx="-50" cy="-10" r="4" fill="#000000" />
+    <circle cx="-48" cy="-12" r="2" fill="#ffffff" opacity="0.7" />
+    
+    <!-- Fish gill -->
+    <path d="M-30,-20 C-20,-10 -20,10 -30,20" fill="none" stroke="#4169e1" stroke-width="2" />
+    
+    <!-- Fish scales pattern -->
+    <g fill="none" stroke="#ffffff" stroke-width="1" opacity="0.5">
+      <path d="M-20,-20 C-10,-25 0,-25 10,-20" />
+      <path d="M-10,-10 C0,-15 10,-15 20,-10" />
+      <path d="M0,0 C10,-5 20,-5 30,0" />
+      <path d="M-10,10 C0,15 10,15 20,10" />
+      <path d="M-20,20 C-10,25 0,25 10,20" />
+      
+      <path d="M10,-20 C20,-25 30,-25 40,-20" />
+      <path d="M20,-10 C30,-15 40,-15 50,-10" />
+      <path d="M30,0 C40,-5 50,-5 60,0" />
+      <path d="M20,10 C30,15 40,15 50,10" />
+      <path d="M10,20 C20,25 30,25 40,20" />
+    </g>
+    
+    <!-- Dorsal fin -->
+    <path d="M0,-30 C20,-50 40,-50 60,-30 C40,-25 20,-25 0,-30 Z" fill="#4682b4" />
+    <path d="M0,-30 C20,-50 40,-50 60,-30 C40,-25 20,-25 0,-30 Z" fill="#b0c4de" opacity="0.3" />
+    
+    <!-- Ventral fin -->
+    <path d="M0,30 C20,50 40,50 60,30 C40,25 20,25 0,30 Z" fill="#4682b4" />
+    <path d="M0,30 C20,50 40,50 60,30 C40,25 20,25 0,30 Z" fill="#b0c4de" opacity="0.3" />
+    
+    <!-- Pectoral fin -->
+    <path d="M-20,0 C-30,20 -40,20 -50,10 C-40,5 -30,5 -20,0 Z" fill="#4682b4" />
+    <path d="M-20,0 C-30,20 -40,20 -50,10 C-40,5 -30,5 -20,0 Z" fill="#b0c4de" opacity="0.3" />
+  </g>
+  
+  <!-- Smaller fish -->
+  <g transform="translate(100, 100) scale(0.5)">
+    <!-- Fish body -->
+    <path d="M-80,0 C-60,-40 60,-40 80,0 C60,40 -60,40 -80,0 Z" fill="#ff6347" />
+    <path d="M-80,0 C-60,-40 60,-40 80,0 C60,40 -60,40 -80,0 Z" fill="#ffa07a" opacity="0.5" />
+    
+    <!-- Fish tail -->
+    <path d="M80,0 L110,-30 L110,30 Z" fill="#ff6347" />
+    <path d="M80,0 L110,-30 L110,30 Z" fill="#ffa07a" opacity="0.5" />
+    
+    <!-- Fish eye -->
+    <circle cx="-50" cy="-10" r="8" fill="#ffffff" />
+    <circle cx="-50" cy="-10" r="4" fill="#000000" />
+    <circle cx="-48" cy="-12" r="2" fill="#ffffff" opacity="0.7" />
+    
+    <!-- Fish gill -->
+    <path d="M-30,-20 C-20,-10 -20,10 -30,20" fill="none" stroke="#cd5c5c" stroke-width="2" />
+    
+    <!-- Dorsal fin -->
+    <path d="M0,-30 C20,-50 40,-50 60,-30 C40,-25 20,-25 0,-30 Z" fill="#ff6347" />
+    <path d="M0,-30 C20,-50 40,-50 60,-30 C40,-25 20,-25 0,-30 Z" fill="#ffa07a" opacity="0.3" />
+    
+    <!-- Ventral fin -->
+    <path d="M0,30 C20,50 40,50 60,30 C40,25 20,25 0,30 Z" fill="#ff6347" />
+    <path d="M0,30 C20,50 40,50 60,30 C40,25 20,25 0,30 Z" fill="#ffa07a" opacity="0.3" />
+    
+    <!-- Pectoral fin -->
+    <path d="M-20,0 C-30,20 -40,20 -50,10 C-40,5 -30,5 -20,0 Z" fill="#ff6347" />
+    <path d="M-20,0 C-30,20 -40,20 -50,10 C-40,5 -30,5 -20,0 Z" fill="#ffa07a" opacity="0.3" />
+  </g>
+  
+  <!-- Another smaller fish -->
+  <g transform="translate(300, 120) scale(0.4) rotate(30)">
+    <!-- Fish body -->
+    <path d="M-80,0 C-60,-40 60,-40 80,0 C60,40 -60,40 -80,0 Z" fill="#20b2aa" />
+    <path d="M-80,0 C-60,-40 60,-40 80,0 C60,40 -60,40 -80,0 Z" fill="#7fffd4" opacity="0.5" />
+    
+    <!-- Fish tail -->
+    <path d="M80,0 L110,-30 L110,30 Z" fill="#20b2aa" />
+    <path d="M80,0 L110,-30 L110,30 Z" fill="#7fffd4" opacity="0.5" />
+    
+    <!-- Fish eye -->
+    <circle cx="-50" cy="-10" r="8" fill="#ffffff" />
+    <circle cx="-50" cy="-10" r="4" fill="#000000" />
+    <circle cx="-48" cy="-12" r="2" fill="#ffffff" opacity="0.7" />
+    
+    <!-- Fish gill -->
+    <path d="M-30,-20 C-20,-10 -20,10 -30,20" fill="none" stroke="#008080" stroke-width="2" />
+    
+    <!-- Dorsal fin -->
+    <path d="M0,-30 C20,-50 40,-50 60,-30 C40,-25 20,-25 0,-30 Z" fill="#20b2aa" />
+    <path d="M0,-30 C20,-50 40,-50 60,-30 C40,-25 20,-25 0,-30 Z" fill="#7fffd4" opacity="0.3" />
+    
+    <!-- Ventral fin -->
+    <path d="M0,30 C20,50 40,50 60,30 C40,25 20,25 0,30 Z" fill="#20b2aa" />
+    <path d="M0,30 C20,50 40,50 60,30 C40,25 20,25 0,30 Z" fill="#7fffd4" opacity="0.3" />
+    
+    <!-- Pectoral fin -->
+    <path d="M-20,0 C-30,20 -40,20 -50,10 C-40,5 -30,5 -20,0 Z" fill="#20b2aa" />
+    <path d="M-20,0 C-30,20 -40,20 -50,10 C-40,5 -30,5 -20,0 Z" fill="#7fffd4" opacity="0.3" />
+  </g>
+  
+  <!-- Lemon slices -->
+  <g transform="translate(320, 180)">
+    <circle cx="0" cy="0" r="15" fill="#ffff00" />
+    <circle cx="0" cy="0" r="12" fill="#ffffff" />
+    <circle cx="0" cy="0" r="10" fill="#ffff00" opacity="0.7" />
+    <g fill="none" stroke="#ffff00" stroke-width="1">
+      <line x1="0" y1="-15" x2="0" y2="15" />
+      <line x1="-15" y1="0" x2="15" y2="0" />
+      <line x1="-10" y1="-10" x2="10" y2="10" />
+      <line x1="-10" y1="10" x2="10" y2="-10" />
+    </g>
+  </g>
+  
+  <g transform="translate(350, 160)">
+    <circle cx="0" cy="0" r="10" fill="#ffff00" />
+    <circle cx="0" cy="0" r="8" fill="#ffffff" />
+    <circle cx="0" cy="0" r="6" fill="#ffff00" opacity="0.7" />
+    <g fill="none" stroke="#ffff00" stroke-width="1">
+      <line x1="0" y1="-10" x2="0" y2="10" />
+      <line x1="-10" y1="0" x2="10" y2="0" />
+      <line x1="-7" y1="-7" x2="7" y2="7" />
+      <line x1="-7" y1="7" x2="7" y2="-7" />
+    </g>
+  </g>
+  
+  <!-- Herbs (parsley/dill) -->
+  <g transform="translate(80, 170)">
+    <g fill="#006400">
+      <path d="M0,0 C5,-10 10,-5 15,-15" stroke="#006400" stroke-width="1" />
+      <path d="M0,0 C-5,-10 -10,-5 -15,-15" stroke="#006400" stroke-width="1" />
+      <path d="M0,0 C0,-10 5,-15 0,-25" stroke="#006400" stroke-width="1" />
+      <ellipse cx="15" cy="-15" rx="3" ry="1" />
+      <ellipse cx="-15" cy="-15" rx="3" ry="1" />
+      <ellipse cx="0" cy="-25" rx="3" ry="1" />
+      <ellipse cx="10" cy="-10" rx="3" ry="1" />
+      <ellipse cx="-10" cy="-10" rx="3" ry="1" />
+      <ellipse cx="5" cy="-20" rx="3" ry="1" />
+      <ellipse cx="-5" cy="-20" rx="3" ry="1" />
+    </g>
+  </g>
+  
+  <g transform="translate(50, 190)">
+    <g fill="#006400">
+      <path d="M0,0 C5,-10 10,-5 15,-15" stroke="#006400" stroke-width="1" />
+      <path d="M0,0 C-5,-10 -10,-5 -15,-15" stroke="#006400" stroke-width="1" />
+      <path d="M0,0 C0,-10 5,-15 0,-25" stroke="#006400" stroke-width="1" />
+      <ellipse cx="15" cy="-15" rx="3" ry="1" />
+      <ellipse cx="-15" cy="-15" rx="3" ry="1" />
+      <ellipse cx="0" cy="-25" rx="3" ry="1" />
+      <ellipse cx="10" cy="-10" rx="3" ry="1" />
+      <ellipse cx="-10" cy="-10" rx="3" ry="1" />
+      <ellipse cx="5" cy="-20" rx="3" ry="1" />
+      <ellipse cx="-5" cy="-20" rx="3" ry="1" />
+    </g>
+  </g>
+  
+  <!-- Product label -->
+  <rect x="50" y="20" width="300" height="40" rx="10" fill="#1e88e5" opacity="0.9" />
+  <text x="200" y="48" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="white">Fresh Fish</text>
+  
+  <!-- Pakistani flag emblem for local produce -->
+  <g transform="translate(50, 40)">
+    <rect x="-15" y="-10" width="30" height="20" fill="#01411c" />
+    <circle cx="2" cy="0" r="7" fill="#ffffff" />
+    <circle cx="4" cy="0" r="6" fill="#01411c" />
+    <polygon points="10,0 12,-3 13,0 12,3" fill="#ffffff" />
+  </g>
+  
+  <!-- Fresh quality symbol -->
+  <g transform="translate(350, 40)">
+    <circle cx="0" cy="0" r="15" fill="#00bcd4" opacity="0.8" />
+    <text x="0" y="5" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle" fill="white">FRESH</text>
+  </g>
+</svg>
