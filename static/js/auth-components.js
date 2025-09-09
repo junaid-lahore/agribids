@@ -30,150 +30,39 @@ function initializeAuthComponents() {
 
 /**
  * Load authentication components into the specified container
- * @param {HTMLElement} container - The container to load auth components into
- */
-function loadAuthComponents(container) {
-    // Create the auth components HTML structure
-    const authHTML = `
-        <div class="card shadow-lg border-0" style="max-width: 800px; margin: 0 auto;">
-            <div class="card-body p-0">
-                <div class="row g-0">
-                    <div class="col-lg-5 d-none d-lg-block">
-                        <div class="bg-success h-100 d-flex flex-column justify-content-center text-white p-4" style="border-radius: 0.375rem 0 0 0.375rem;">
-                            <div class="text-center mb-4">
-                                <i class="fas fa-leaf fa-3x mb-3"></i>
-                                <h2 class="fw-bold">Agribids</h2>
-                                <p class="lead">Connecting farmers directly with consumers</p>
-                            </div>
-                            <div class="d-none d-xl-block">
-                                <div class="mb-3">
-                                    <i class="fas fa-check-circle me-2"></i>
-                                    <span>Access to premium agricultural products</span>
-                                </div>
-                                <div class="mb-3">
-                                    <i class="fas fa-check-circle me-2"></i>
-                                    <span>Direct connection with farmers</span>
-                                </div>
-                                <div class="mb-3">
-                                    <i class="fas fa-check-circle me-2"></i>
-                                    <span>Competitive prices and quality assurance</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-7 p-3 p-lg-4">
-                        <ul class="nav nav-pills mb-3" id="authTab" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link active px-3" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab" aria-controls="login" aria-selected="true">Login</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link px-3" id="signup-tab" data-bs-toggle="tab" data-bs-target="#signup" type="button" role="tab" aria-controls="signup" aria-selected="false">Signup</button>
-                            </li>
-                        </ul>
-                        <div class="tab-content" id="authTabContent">
-                            <!-- Login Form -->
-                            <div class="tab-pane fade show active" id="login" role="tabpanel" aria-labelledby="login-tab">
-                                <h3 class="mb-3 fw-bold">Welcome Back</h3>
-                                <form id="login-form" class="auth-form">
-                                    <div class="mb-3">
-                                        <label for="login-identifier" class="form-label">Email / Phone Number</label>
-                                        <input type="text" class="form-control" id="login-identifier" placeholder="name@example.com or 03001234567" required>
-                                    </div>
-                                                                        <div class="mb-3">
-                                        <label for="login-password" class="form-label">Password</label>
-                                        <div class="input-group">
-                                            <input type="password" class="form-control" id="login-password" placeholder="••••••••" required>
-                                            <button class="btn btn-outline-secondary" type="button" id="toggle-password">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="remember-me">
-                                            <label class="form-check-label" for="remember-me">Remember me</label>
-                                        </div>
-                                        <a href="#" id="forgot-password-link" class="text-success">Forgot password?</a>
-                                    </div>
-                                    <button type="submit" class="btn btn-success w-100 mb-3">Login</button>
-                                    
-                                    <div class="auth-divider">
-                                        <span>or continue with</span>
-                                    </div>
-                                    
-                                    <button type="button" class="btn social-login-btn google-btn mt-3">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg" width="16" height="16" class="me-2" alt="Google logo">
-                                        Login with Google
-                                    </button>
-                                </form>
-                            </div>
-                            
-                            <!-- Signup Form -->
-                            <div class="tab-pane fade" id="signup" role="tabpanel" aria-labelledby="signup-tab">
-                                <h3 class="mb-3 fw-bold">Create Account</h3>
-                                <form id="signup-form" class="auth-form">
-                                    <div class="mb-3">
-                                        <label for="signup-identifier" class="form-label">Email / Phone Number</label>
-                                        <input type="text" class="form-control" id="signup-identifier" placeholder="name@example.com or 03001234567" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="signup-password" class="form-label">Password</label>
-                                        <div class="input-group">
-                                            <input type="password" class="form-control" id="signup-password" placeholder="••••••••" required>
-                                            <button class="btn btn-outline-secondary" type="button" id="toggle-signup-password">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                        </div>
-                                        <div class="form-text">Password must be at least 8 characters long</div>
-                                    </div>
-                                    <div class="mb-3 form-check">
-                                        <input type="checkbox" class="form-check-input" id="terms" required>
-                                        <label class="form-check-label" for="terms">I agree to the <a href="#" class="text-success">Terms and Conditions</a></label>
-                                    </div>
-                                    <button type="submit" class="btn btn-success w-100 mb-3">Signup</button>
-                                    
-                                    <div class="auth-divider">
-                                        <span>or continue with</span>
-                                    </div>
-                                    
-                                    <button type="button" class="btn social-login-btn google-btn mt-3">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg" width="16" height="16" class="me-2" alt="Google logo">
-                                        Signup with Google
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
+//  * @param {HTMLElement} container - The container to load auth components into
+//  */
+// function loadAuthComponents(container) {
+//     // Create the auth components HTML structure
+//     const authHTML = `
+
+//     `;
     
-    // Set the HTML content of the container
-    container.innerHTML = authHTML;
-}
+//     // Set the HTML content of the container
+//     container.innerHTML = authHTML;
+// }
 
 /**
  * Initialize event listeners for authentication forms
  */
 function initializeAuthEventListeners() {
     // Login form submission
-    const loginForm = document.getElementById('login-form');
-    if (loginForm) {
-        loginForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            handleLogin();
-        });
-    }
+    // const loginForm = document.getElementById('login-form');
+    // if (loginForm) {
+    //     loginForm.addEventListener('submit', function(e) {
+    //         e.preventDefault();
+    //         handleLogin();
+    //     });
+    // }
     
     // Signup form submission
-    const signupForm = document.getElementById('signup-form');
-    if (signupForm) {
-        signupForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            handleSignup();
-        });
-    }
+    // const signupForm = document.getElementById('signup-form');
+    // if (signupForm) {
+    //     signupForm.addEventListener('submit', function(e) {
+    //         e.preventDefault();
+    //         handleSignup();
+    //     });
+    // }
     
     // Google auth buttons
     const googleAuthButtons = document.querySelectorAll('.social-login-btn.google-btn');
@@ -230,57 +119,57 @@ function togglePasswordVisibility(inputId, icon) {
 /**
  * Handle login form submission
  */
-function handleLogin() {
-    const identifier = document.getElementById('login-identifier').value.trim();
-    const isEmail = identifier.includes('@');
-    const email = isEmail ? identifier : '';
-    const phone = isEmail ? '' : identifier;
-    const password = document.getElementById('login-password').value;
-    const rememberMe = document.getElementById('remember-me').checked;
+// function handleLogin() {
+//     const identifier = document.getElementById('login-identifier').value.trim();
+//     const isEmail = identifier.includes('@');
+//     const email = isEmail ? identifier : '';
+//     const phone = isEmail ? '' : identifier;
+//     const password = document.getElementById('login-password').value;
+//     const rememberMe = document.getElementById('remember-me').checked;
     
-    console.log('Login attempt:', { email, phone, password, rememberMe });
-    if (!identifier) { alert('Please enter email or phone number.'); return; }
+//     console.log('Login attempt:', { email, phone, password, rememberMe });
+//     if (!identifier) { alert('Please enter email or phone number.'); return; }
 
-    // For demo purposes, simulate successful login
-    // In a real app, this would validate credentials with a server
-    const displayName = email ? (email.split('@')[0]) : (phone || 'User');
-    const user = {
-        id: 'user_' + Math.floor(Math.random() * 1000000),
-        email: email || '',
-        phone: phone || '',
-        name: displayName,
-        profilePicture: 'static/images/farmer1.svg'
-    };
+//     // For demo purposes, simulate successful login
+//     // In a real app, this would validate credentials with a server
+//     const displayName = email ? (email.split('@')[0]) : (phone || 'User');
+//     const user = {
+//         id: 'user_' + Math.floor(Math.random() * 1000000),
+//         email: email || '',
+//         phone: phone || '',
+//         name: displayName,
+//         profilePicture: 'static/images/farmer1.svg'
+//     };
     
-    // Save user to session
-    saveUserSession(user, rememberMe);
+//     // Save user to session
+//     saveUserSession(user, rememberMe);
     
-    // Update UI to reflect logged in state
-    updateUIForLoggedInUser(user);
+//     // Update UI to reflect logged in state
+//     updateUIForLoggedInUser(user);
     
-    // Check if there's a pending chat redirect
-    if (pendingChatRedirect) {
-        const { sellerId, sellerName } = pendingChatRedirect;
-        pendingChatRedirect = null;
+//     // Check if there's a pending chat redirect
+//     if (pendingChatRedirect) {
+//         const { sellerId, sellerName } = pendingChatRedirect;
+//         pendingChatRedirect = null;
         
-        // Close the auth modal if it exists
-        const authModal = document.getElementById('authModal');
-        if (authModal) {
-            const bsModal = bootstrap.Modal.getInstance(authModal);
-            if (bsModal) bsModal.hide();
-        }
+//         // Close the auth modal if it exists
+//         const authModal = document.getElementById('authModal');
+//         if (authModal) {
+//             const bsModal = bootstrap.Modal.getInstance(authModal);
+//             if (bsModal) bsModal.hide();
+//         }
         
-        // Redirect to the chat
-        if (window.chatSystem && typeof window.chatSystem.openChatBox === 'function') {
-            setTimeout(() => {
-                window.chatSystem.openChatBox(sellerId, sellerName);
-            }, 500);
-        }
-    } else {
-        // Redirect to home page
-        window.location.href = 'index.html';
-    }
-}
+//         // Redirect to the chat
+//         if (window.chatSystem && typeof window.chatSystem.openChatBox === 'function') {
+//             setTimeout(() => {
+//                 window.chatSystem.openChatBox(sellerId, sellerName);
+//             }, 500);
+//         }
+//     } else {
+//         // Redirect to home page
+//         window.location.href = '/';
+//     }
+// }
 
 /**
  * Handle signup form submission
@@ -333,7 +222,7 @@ function handleSignup() {
         }
     } else {
         // Redirect to home page
-        window.location.href = 'index.html';
+        window.location.href = '/';
     }
 }
 
@@ -380,7 +269,7 @@ function handleGoogleAuth(isSignup) {
         }
     } else {
         // Redirect to home page
-        window.location.href = 'index.html';
+        window.location.href = '/';
     }
 }
 
@@ -964,7 +853,8 @@ function updateUIForLoggedInUser(user) {
             </div>
             <h2>Welcome, ${user.name}!</h2>
             <p class="lead">You are now logged in.</p>
-            <button id="logout-btn" class="btn btn-outline-danger mt-3">Logout</button>
+            <button
+             id="logout-btn" class="btn btn-outline-danger mt-3">Logout</button>
         `;
         
         // Insert after auth container
@@ -1026,5 +916,5 @@ function handleLogout() {
     console.log('User logged out');
     
     // Redirect to home page and refresh
-    window.location.href = 'index.html';
+    window.location.href = '/';
 }

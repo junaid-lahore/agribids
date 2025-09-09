@@ -1,0 +1,58 @@
+<!-- Confirm Order Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Order Details -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">🛒 Review Your Order</h5>
+
+                        {% if cart %}
+                        {% for key, item in cart.items %}
+                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                            <div>
+                                <h6 class="mb-1">{{ item.name }}</h6>
+                                <p class="mb-0 text-muted">Quantity: {{ item.quantity }}</p>
+                            </div>
+                            <div>
+                                <span class="text-success">Rs. {{ item.price|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <p>Your cart is empty.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary + Confirm Button -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Order Summary</h5>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Subtotal</span>
+                            <span>Rs. {{ subtotal }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Delivery Charges</span>
+                            <span>Rs. {{ delivery_charge }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Total</strong>
+                            <strong>Rs. {{ total }}</strong>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success w-100">✅ Confirm Order</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

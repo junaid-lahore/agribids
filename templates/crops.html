@@ -117,7 +117,8 @@
                         <p><strong>Price:</strong> Rs. {{ crop.price }}</p>
                         <p><strong>Quantity:</strong> {{ crop.quantity }}</p>
                         <p><strong>Location:</strong> {{ crop.location }}</p>
-                        <a href="#" class="btn btn-success">Add to Cart</a>
+                        <a href="{% url 'crops:add_to_cart' crop.id %}" class="btn btn-success">Add to Cart</a>
+
                     </div>
 
                     <div class="card-footer text-muted">

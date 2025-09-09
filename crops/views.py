@@ -9,8 +9,93 @@ from rest_framework.response import Response
 from .serializers import RegisterSerializer, CropSerializer # CropSerializer import kiya gaya
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.permissions import AllowAny, IsAuthenticatedOrReadOnly
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, TemplateView
+from django.urls import reverse_lazy
+from django.contrib import messages
+from django.shortcuts import get_object_or_404
 
 # --- Web Views for Regular HTML/CSS/JS (forms ke liye) ---
+DELIVERY_CHARGE = 400
+
+# Public list (all active crops)
+class CropListView(ListView):
+    model = Crop
+    template_name = "crops/crop_list.html"
+    context_object_name = "crops"
+    paginate_by = 12
+
+    def get_queryset(self):
+        return Crop.objects.filter(is_active=True).select_related("category", "user").order_by("-created_at")
+
+# Public detail
+class CropDetailView(DetailView):
+    model = Crop
+    template_name = "crops/crop_detail.html"
+    context_object_name = "crop"
+
+# User Dashboard (only user's own crops)
+class DashboardView(LoginRequiredMixin, TemplateView):
+    template_name = "crops/dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["my_crops"] = Crop.objects.filter(user=self.request.user).order_by("-created_at")
+        return ctx
+
+# Create
+class CropCreateView(LoginRequiredMixin, CreateView):
+    model = Crop
+    form_class = CropForm
+    template_name = "crops/crop_form.html"
+    success_url = reverse_lazy("crops:dashboard")
+
+    def form_valid(self, form):
+        instance = form.save(commit=False)
+        instance.user = self.request.user          # owner
+        instance.created_by = self.request.user    # who created
+        # optionally: instance.status = "pending"   # moderation flow
+        instance.save()
+        messages.success(self.request, "Crop created successfully.")
+        return super().form_valid(form)
+
+# Ownership check mixin
+class OwnerRequiredMixin(UserPassesTestMixin):
+    def test_func(self):
+        obj = self.get_object()
+        return obj.user == self.request.user
+
+    def handle_no_permission(self):
+        messages.error(self.request, "You don’t have permission to modify this item.")
+        return super().handle_no_permission()
+
+# Update
+class CropUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
+    model = Crop
+    form_class = CropForm
+    template_name = "crops/crop_form.html"
+    success_url = reverse_lazy("crops:dashboard")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Crop updated successfully.")
+        return super().form_valid(form)
+
+# Delete
+class CropDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
+    model = Crop
+    template_name = "crops/crop_confirm_delete.html"
+    success_url = reverse_lazy("crops:dashboard")
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, "Crop deleted successfully.")
+        return super().delete(request, *args, **kwargs)
+    
+    
+def upload_crop_view(request):
+    return render(request, "upload_crop.html")
 
 def crops_list(request):
     crops = Crop.objects.filter(is_active=True).order_by('-created_at')
@@ -32,34 +117,38 @@ def add_crop(request):
 
 @login_required
 def upload_crop(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = CropForm(request.POST, request.FILES)
         if form.is_valid():
             crop = form.save(commit=False)
-            crop.user = request.user   # jis user ne upload kiya
-            crop.created_by = request.user  # creator bhi wahi
+            crop.user = request.user
             crop.save()
-            return redirect('my_crops')  # user ko apni crops ki list pe bhej do
+            return redirect("upload_crop")  # refresh kare aur new crop show ho
     else:
         form = CropForm()
-    return render(request, 'crops/upload_crop.html', {'form': form})
+
+    # Current user ke uploaded crops dikhana
+    crops = Crop.objects.filter(user=request.user).order_by("-uploaded_at")
+    return render(request, "crops/upload_crop.html", {"form": form, "crops": crops})
 
 # Add to cart function
 def add_to_cart(request, crop_id):
     crop = get_object_or_404(Crop, id=crop_id)
-    cart = request.session.get("cart", {})
+    cart = request.session.get('cart', {})
     crop_id_str = str(crop.id)
-    
+
     if crop_id_str in cart:
-        cart[crop_id_str]["quantity"] += 1
+        cart[crop_id_str]['quantity'] += 1
     else:
         cart[crop_id_str] = {
-            "name": crop.name,
-            "price": float(crop.price),
-            "quantity": 1,
+            'name': crop.name,
+            'price': float(crop.price),
+            'quantity': 1,
+            'delivery_charge': float(crop.delivery_charge)
         }
-    request.session["cart"] = cart
-    return redirect("crops:cart_view")
+
+    request.session['cart'] = cart
+    return redirect('crops:cart_view')
 
 # Remove product from cart
 def remove_from_cart(request, crop_id):
@@ -72,11 +161,81 @@ def remove_from_cart(request, crop_id):
 
 # Show cart page
 def cart_view(request):
-    cart = request.session.get("cart", {})
-    total = sum(item["price"] * item["quantity"] for item in cart.values())
-    return render(request, "cart.html", {"cart": cart, "total": total})
+    cart = request.session.get('cart', {})
+    delivery_charge = sum(item.get('delivery_charge', 0) for item in cart.values())
+    subtotal = sum(item['price'] * item['quantity'] for item in cart.values())
+    total = subtotal + delivery_charge
 
-# --- REST Framework Views for API Endpoints ---
+    return render(request, 'cart.html', {
+        'cart': cart,
+        'subtotal': subtotal,
+        'delivery_charge': delivery_charge,
+        'total': total
+    })
+    
+@login_required
+def confirm_order(request):
+    cart = request.session.get('cart', {})
+    if not cart:
+        return redirect('crops:cart_view')
+
+    delivery_charge = 200  # ya dynamically calculate karo
+    subtotal = sum(item['price'] * item['quantity'] for item in cart.values())
+    total = subtotal + delivery_charge
+
+    if request.method == 'POST':
+        # Order save karna
+        order = Order.objects.create(
+            user=request.user,
+            total_price=total,
+            delivery_charge=delivery_charge,
+        )
+        # Order items save karo
+        for key, item in cart.items():
+            crop_obj = Crop.objects.get(id=key)
+            OrderItem.objects.create(
+                order=order,
+                crop=crop_obj,
+                quantity=item['quantity'],
+                price=item['price'],
+            )
+        # Cart clear karo
+        request.session['cart'] = {}
+        return render(request, 'order_success.html', {'order': order})
+
+    return render(request, 'confirm_order.html', {
+        'cart': cart,
+        'subtotal': subtotal,
+        'delivery_charge': delivery_charge,
+        'total': total,
+    })
+
+
+@login_required
+@csrf_exempt
+def chatbot(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        message = data.get('message', '').lower()
+
+        # Simple bot logic (customize karo apne mutabiq)
+        if 'delivery' in message:
+            reply = "Delivery charges Rs. 200. Hum aapka order jaldi deliver karenge!"
+        elif 'price' in message:
+            reply = "Humare sab crops ki prices website pe maujood hain."
+        elif 'hello' in message or 'hi' in message:
+            reply = "Assalamualaikum! Kaise madad kar sakta hoon?"
+        else:
+            reply = "Maaf kijiye, main sirf basic sawalon ke jawab de sakta hoon."
+
+        return JsonResponse({'reply': reply})
+    return JsonResponse({'reply': 'Invalid request method.'})
+
+@login_required
+def my_orders(request):
+    orders = Order.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'my_orders.html', {'orders': orders})
+
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()

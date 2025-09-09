@@ -187,6 +187,9 @@
                             <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:chatbot' %}">Chat with Support</a>
+                    </li>
                     <!-- User profile dropdown will be inserted here by JavaScript -->
                     <li class="nav-item dropdown" id="user-nav-dropdown" style="display: none;">
                         <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -201,7 +204,7 @@
                     </li>
                     <!-- Login link for non-authenticated users -->
                     <li class="nav-item" id="login-nav-item">
-                        <a class="nav-link" href="{% url 'logout' %}">logout</a>
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
                     </li>
                 </ul>
             </div>
@@ -217,13 +220,35 @@
                     <!-- User Profile Section -->
                     <div class="text-center mb-4" id="sidebar-profile">
                         <img src="{% static 'images/is.jpg' %}" alt="Profile" class="profile-avatar mb-3" id="sidebar-profile-pic">
-                        <h5 class="text-white mb-1" id="sidebar-fullname">Muhammad Ismaeel Khan</h5>
-                        <p class="text-white mb-1" id="sidebar-business-name"></p>
-                        <p class="text-white-50 mb-1" id="sidebar-bio"></p>
-                        <p class="text-white-50 mb-1" id="sidebar-location"></p>
+
+                        <!-- Full Name (if you store it in your User model) -->
+                        <h5 class="text-white mb-1" id="sidebar-fullname">
+                            {{ request.user.email }}
+                        </h5>
+
+                        <!-- Business Name -->
+                        <p class="text-white mb-1" id="sidebar-business-name">{{ request.user.business_name|default:"" }}</p>
+
+                        <!-- Bio -->
+                        <p class="text-white-50 mb-1" id="sidebar-bio">{{ request.user.bio|default:"" }}</p>
+
+                        <!-- Location -->
+                        <p class="text-white-50 mb-1" id="sidebar-location">{{ request.user.location|default:"" }}</p>
+
+                        <!-- ✅ Email as "Profile Number" -->
+                        <p class="text-white mt-2">
+                            <strong>Email:</strong> {{ request.user.email }} <br>
+                            <strong>Profile #:</strong> {{ request.user.id }}
+                        </p>
+
                         <div class="d-flex align-items-center justify-content-center gap-2 mt-2">
-                            <span class="badge bg-light text-dark"><i class="fas fa-user-friends me-1"></i><span id="sidebar-followers-count">0</span> Followers</span>
-                            <button class="btn btn-sm btn-light" id="open-profile-settings" title="Edit Profile"><i class="fas fa-pencil-alt"></i></button>
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-user-friends me-1"></i>
+                                <span id="sidebar-followers-count">{{ request.user.followers_count|default:0 }}</span> Followers
+                            </span>
+                            <button class="btn btn-sm btn-light" id="open-profile-settings" title="Edit Profile">
+                                <i class="fas fa-pencil-alt"></i>
+                            </button>
                         </div>
                     </div>
 

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h3>All Crops</h3>
+  <div class="row">
+    {% for c in crops %}
+    <div class="col-md-3 mb-3">
+      <div class="card h-100">
+        {% if c.image %}<img src="{{ c.image.url }}" class="card-img-top" alt="{{ c.name }}">{% endif %}
+        <div class="card-body">
+          <h5 class="card-title"><a href="{% url 'crops:detail' c.pk %}">{{ c.name }}</a></h5>
+          <p class="card-text mb-1">{{ c.category }}</p>
+          <p class="card-text mb-0"><strong>{{ c.price }}</strong></p>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p>No crops found.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

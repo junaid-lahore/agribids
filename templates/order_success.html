@@ -1,0 +1,9 @@
+<section class="py-5 text-center">
+    <div class="container">
+        <div class="card shadow-sm p-5">
+            <h2 class="text-success">🎉 Order Confirmed!</h2>
+            <p class="lead mt-3">Thank you for your purchase. Your order #{{ order.id }} has been placed successfully.</p>
+            <a href="{% url 'crops:cart_view' %}" class="btn btn-primary mt-4">🔙 Back to Cart</a>
+        </div>
+    </div>
+</section>

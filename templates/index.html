@@ -53,9 +53,15 @@
                         </ul>
                     </li>
                     <!-- Login link for non-authenticated users -->
-                    <li class="nav-item" id="login-nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
-                    </li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item" id="dashboard-nav-item">
+                                <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item" id="login-nav-item">
+                                <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
+                            </li>
+                        {% endif %}
                 </ul>
             </div>
         </div>
