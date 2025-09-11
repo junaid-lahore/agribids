@@ -1,0 +1,77 @@
+{% load static %}
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="add-product-form" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Product Name *</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="grains">Grains</option>
+                                <option value="vegetables">Vegetables</option>
+                                <option value="fruits">Fruits</option>
+                                <option value="dairy">Dairy</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-control" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Original Price (Rs.) *</label>
+                            <input type="number" class="form-control" name="original_price" step="0.01" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Discounted Price (Rs.) *</label>
+                            <input type="number" class="form-control" name="discounted_price" step="0.01" required>
+                            <small class="text-muted">Set same as original price if no discount</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Unit *</label>
+                            <select class="form-select" name="unit" required>
+                                <option value="">Select Unit</option>
+                                <option value="kg">Per Kg</option>
+                                <option value="dozen">Per Dozen</option>
+                                <option value="piece">Per Piece</option>
+                                <option value="liter">Per Liter</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="alert alert-info" id="discount-preview" style="display: none;">
+                            <i class="fas fa-tag me-2"></i>
+                            <span id="discount-text">Discount: 0% OFF</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Product Media (Images/Videos)</label>
+                        <div class="file-upload-area text-center border rounded p-4">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <p class="mb-2">Drag and drop files here or click to browse</p>
+                            <small class="text-muted">Supports: JPG, PNG, MP4, WebM (Videos up to 50MB)</small>
+                            <input type="file" name="product_media" multiple accept="image/*,video/*" class="form-control mt-2">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="add-product-form" class="btn btn-success">Add Product</button>
+            </div>
+        </div>
+    </div>
+</div>

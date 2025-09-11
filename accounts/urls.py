@@ -17,7 +17,6 @@ urlpatterns = [
     path("login/", views.user_login, name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("verify-otp/", verify_otp_view, name="verify_otp"),
-    path('upload-crop/', views.upload_crop_view, name='upload_crop'),
 ]
    
 [ # Password Reset URLs

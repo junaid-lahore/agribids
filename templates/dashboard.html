@@ -5,17 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agribuds - Dashboard</title>
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- Chart.js for dashboard charts -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <!-- Dashboard Custom CSS -->
     <style>
         /* Dashboard Custom Styles */
         .dashboard-sidebar {
@@ -23,12 +16,12 @@
             min-height: 100vh;
             box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
         }
-        
+
         .dashboard-content {
             background-color: #f8f9fa;
             min-height: 100vh;
         }
-        
+
         .stats-card {
             border: none;
             border-radius: 15px;
@@ -36,12 +29,12 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        
+
         .stats-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
         }
-        
+
         .stats-icon {
             width: 60px;
             height: 60px;
@@ -52,13 +45,13 @@
             font-size: 24px;
             color: white;
         }
-        
+
         .bg-gradient-primary { background: linear-gradient(135deg, #5e72e4, #825ee4); }
         .bg-gradient-success { background: linear-gradient(135deg, #2dce89, #2dcecc); }
         .bg-gradient-warning { background: linear-gradient(135deg, #fb6340, #fbb140); }
         .bg-gradient-info { background: linear-gradient(135deg, #11cdef, #1171ef); }
         .bg-gradient-danger { background: linear-gradient(135deg, #f5365c, #f56036); }
-        
+
         .dashboard-nav-link {
             color: rgba(255, 255, 255, 0.8);
             padding: 12px 20px;
@@ -68,45 +61,45 @@
             display: flex;
             align-items: center;
         }
-        
+
         .dashboard-nav-link:hover,
         .dashboard-nav-link.active {
             color: white;
             background-color: rgba(255, 255, 255, 0.1);
             transform: translateX(5px);
         }
-        
+
         .dashboard-nav-link i {
             margin-right: 12px;
             width: 20px;
             text-align: center;
         }
-        
+
         .content-card {
             border: none;
             border-radius: 15px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
         }
-        
+
         .order-status-badge {
             padding: 6px 12px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
         }
-        
+
         .status-pending { background-color: #ffeaa7; color: #fdcb6e; }
         .status-processing { background-color: #81ecec; color: #00b894; }
         .status-completed { background-color: #d1f2eb; color: #00b894; }
         .status-cancelled { background-color: #fab1a0; color: #e17055; }
-        
+
         .product-thumbnail {
             width: 50px;
             height: 50px;
             object-fit: cover;
             border-radius: 8px;
         }
-        
+
         .chat-message {
             background-color: #f1f3f4;
             border-radius: 15px;
@@ -114,19 +107,19 @@
             margin: 5px 0;
             max-width: 80%;
         }
-        
+
         .chat-message.sent {
             background-color: #2e7d32;
             color: white;
             margin-left: auto;
             text-align: right;
         }
-        
+
         .chat-message.received {
             background-color: #e8f5e8;
             margin-right: auto;
         }
-        
+
         .file-upload-area {
             border: 2px dashed #dee2e6;
             border-radius: 10px;
@@ -135,13 +128,12 @@
             background-color: #f8f9fa;
             transition: border-color 0.3s ease;
         }
-        
-        .file-upload-area:hover,
-        .file-upload-area.dragover {
+
+        .file-upload-area:hover {
             border-color: #2e7d32;
             background-color: #e8f5e8;
         }
-        
+
         .profile-avatar {
             width: 120px;
             height: 120px;
@@ -149,7 +141,7 @@
             object-fit: cover;
             border: 5px solid #2e7d32;
         }
-        
+
         @media (max-width: 768px) {
             .dashboard-sidebar {
                 min-height: auto;
@@ -162,7 +154,6 @@
     </style>
 </head>
 <body>
-    <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand logo" href="{% url 'home' %}">
@@ -190,21 +181,16 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'crops:chatbot' %}">Chat with Support</a>
                     </li>
-                    <!-- User profile dropdown will be inserted here by JavaScript -->
-                    <li class="nav-item dropdown" id="user-nav-dropdown" style="display: none;">
+                    <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="" alt="Profile" class="nav-profile-pic rounded-circle" id="nav-profile-pic">
-                            <span id="nav-username"></span>
+                            <img src="{% static 'images/is.jpg' %}" alt="Profile" class="nav-profile-pic rounded-circle" style="width: 35px; height: 35px; object-fit: cover;">
+                            <span>{{ request.user.email }}</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow">
                             <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#" id="nav-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
                         </ul>
-                    </li>
-                    <!-- Login link for non-authenticated users -->
-                    <li class="nav-item" id="login-nav-item">
-                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
                     </li>
                 </ul>
             </div>
@@ -213,120 +199,107 @@
 
     <div class="container-fluid">
         <div class="row">
-            
-            <!-- Sidebar -->
             <div class="col-md-3 col-lg-2 px-0">
                 <div class="dashboard-sidebar p-3">
-                    <!-- User Profile Section -->
-                    <div class="text-center mb-4" id="sidebar-profile">
-                        <img src="{% static 'images/is.jpg' %}" alt="Profile" class="profile-avatar mb-3" id="sidebar-profile-pic">
-
-                        <!-- Full Name (if you store it in your User model) -->
-                        <h5 class="text-white mb-1" id="sidebar-fullname">
-                            {{ request.user.email }}
-                        </h5>
-
-                        <!-- Business Name -->
-                        <p class="text-white mb-1" id="sidebar-business-name">{{ request.user.business_name|default:"" }}</p>
-
-                        <!-- Bio -->
-                        <p class="text-white-50 mb-1" id="sidebar-bio">{{ request.user.bio|default:"" }}</p>
-
-                        <!-- Location -->
-                        <p class="text-white-50 mb-1" id="sidebar-location">{{ request.user.location|default:"" }}</p>
-
-                        <!-- ✅ Email as "Profile Number" -->
+                    <div class="text-center mb-4">
+                        <img src="{% static 'images/is.jpg' %}" alt="Profile" class="profile-avatar mb-3">
+                        <h5 class="text-white mb-1">{{ request.user.email }}</h5>
+                        <p class="text-white mb-1">{{ request.user.business_name|default:" " }}</p>
+                        <p class="text-white-50 mb-1">{{ request.user.bio|default:" " }}</p>
+                        <p class="text-white-50 mb-1">{{ request.user.location|default:" " }}</p>
                         <p class="text-white mt-2">
                             <strong>Email:</strong> {{ request.user.email }} <br>
                             <strong>Profile #:</strong> {{ request.user.id }}
                         </p>
-
                         <div class="d-flex align-items-center justify-content-center gap-2 mt-2">
                             <span class="badge bg-light text-dark">
                                 <i class="fas fa-user-friends me-1"></i>
-                                <span id="sidebar-followers-count">{{ request.user.followers_count|default:0 }}</span> Followers
+                                <span>{{ request.user.followers_count|default:0 }}</span> Followers
                             </span>
-                            <button class="btn btn-sm btn-light" id="open-profile-settings" title="Edit Profile">
+                            <a href="?tab=profile-settings" class="btn btn-sm btn-light" title="Edit Profile">
                                 <i class="fas fa-pencil-alt"></i>
-                            </button>
+                            </a>
                         </div>
                     </div>
 
-                    <!-- Navigation Menu -->
                     <nav class="nav flex-column">
-                        <!-- Seller Section -->
                         <div class="mb-3">
                             <h6 class="text-white-50 text-uppercase small mb-2">Seller Dashboard</h6>
-                            <a href="#" class="dashboard-nav-link" data-tab="seller-overview">
-                                <i class="fas fa-chart-line"></i>
-                                Overview
+                            <a href="?tab=seller-overview" class="dashboard-nav-link {% if request.GET.tab == 'seller-overview' or not request.GET.tab %}active{% endif %}">
+                                <i class="fas fa-chart-line"></i> Overview
                             </a>
-                            <a href="#" class="dashboard-nav-link" data-tab="seller-orders">
-                                <i class="fas fa-shopping-bag"></i>
-                                Orders
+                            <a href="?tab=seller-orders" class="dashboard-nav-link {% if request.GET.tab == 'seller-orders' %}active{% endif %}">
+                                <i class="fas fa-shopping-bag"></i> Orders
                             </a>
-                            <a href="#" class="dashboard-nav-link" data-tab="seller-products">
-                                <i class="fas fa-boxes"></i>
-                                Product List
+                            <a href="?tab=seller-products" class="dashboard-nav-link {% if request.GET.tab == 'seller-products' %}active{% endif %}">
+                                <i class="fas fa-boxes"></i> Product List
                             </a>
-                            <a href="#" class="dashboard-nav-link" data-tab="seller-messages">
-                                <i class="fas fa-comments"></i>
-                                Messages
+                            <a href="?tab=seller-messages" class="dashboard-nav-link {% if request.GET.tab == 'seller-messages' %}active{% endif %}">
+                                <i class="fas fa-comments"></i> Messages
                             </a>
                         </div>
 
-                        <!-- Buyer Section -->
                         <div class="mb-3">
                             <h6 class="text-white-50 text-uppercase small mb-2">Buyer Dashboard</h6>
-                            <a href="#" class="dashboard-nav-link" data-tab="buyer-overview">
-                                <i class="fas fa-user-circle"></i>
-                                Overview
+                            <a href="?tab=buyer-overview" class="dashboard-nav-link {% if request.GET.tab == 'buyer-overview' %}active{% endif %}">
+                                <i class="fas fa-user-circle"></i> Overview
                             </a>
-                            <a href="#" class="dashboard-nav-link" data-tab="buyer-orders">
-                                <i class="fas fa-receipt"></i>
-                                My Orders
+                            <a href="?tab=buyer-orders" class="dashboard-nav-link {% if request.GET.tab == 'buyer-orders' %}active{% endif %}">
+                                <i class="fas fa-receipt"></i> My Orders
                             </a>
-                            <a href="#" class="dashboard-nav-link" data-tab="buyer-cart">
-                                <i class="fas fa-shopping-cart"></i>
-                                My Cart
+                            <a href="?tab=buyer-cart" class="dashboard-nav-link {% if request.GET.tab == 'buyer-cart' %}active{% endif %}">
+                                <i class="fas fa-shopping-cart"></i> My Cart
                             </a>
-                            <a href="#" class="dashboard-nav-link" data-tab="buyer-messages">
-                                <i class="fas fa-envelope"></i>
-                                Messages
+                            <a href="?tab=buyer-messages" class="dashboard-nav-link {% if request.GET.tab == 'buyer-messages' %}active{% endif %}">
+                                <i class="fas fa-envelope"></i> Messages
                             </a>
                         </div>
 
-                        <!-- Profile Settings -->
                         <div class="mb-3">
                             <h6 class="text-white-50 text-uppercase small mb-2">Account</h6>
-                            <a href="#" class="dashboard-nav-link" data-tab="profile-settings">
-                                <i class="fas fa-cog"></i>
-                                Profile Settings
+                            <a href="?tab=profile-settings" class="dashboard-nav-link {% if request.GET.tab == 'profile-settings' %}active{% endif %}">
+                                <i class="fas fa-cog"></i> Profile Settings
                             </a>
                         </div>
                     </nav>
                 </div>
             </div>
 
-            <!-- Main Content -->
             <div class="col-md-9 col-lg-10">
                 <div class="dashboard-content p-4">
-                    <!-- Dashboard Header -->
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>
-                            <h2 class="mb-0" id="dashboard-title">Seller Overview</h2>
-                            <p class="text-muted mb-0" id="dashboard-subtitle">Welcome to your dashboard</p>
+                            <h2 class="mb-0">
+                                {% if request.GET.tab == 'seller-overview' or not request.GET.tab %}Seller Overview{% endif %}
+                                {% if request.GET.tab == 'seller-orders' %}Seller Orders{% endif %}
+                                {% if request.GET.tab == 'seller-products' %}My Products{% endif %}
+                                {% if request.GET.tab == 'seller-messages' %}Seller Messages{% endif %}
+                                {% if request.GET.tab == 'buyer-overview' %}Buyer Overview{% endif %}
+                                {% if request.GET.tab == 'buyer-orders' %}My Orders{% endif %}
+                                {% if request.GET.tab == 'buyer-cart' %}My Cart{% endif %}
+                                {% if request.GET.tab == 'buyer-messages' %}Buyer Messages{% endif %}
+                                {% if request.GET.tab == 'profile-settings' %}Profile Settings{% endif %}
+                            </h2>
+                            <p class="text-muted mb-0">
+                                {% if request.GET.tab == 'seller-overview' or not request.GET.tab %}Welcome to your dashboard{% endif %}
+                                {% if request.GET.tab == 'seller-orders' %}Manage your incoming orders and fulfillments.{% endif %}
+                                {% if request.GET.tab == 'seller-products' %}Add, edit, or remove products from your store.{% endif %}
+                                {% if request.GET.tab == 'seller-messages' %}Communicate with your customers.{% endif %}
+                                {% if request.GET.tab == 'buyer-overview' %}View your recent activity and account stats.{% endif %}
+                                {% if request.GET.tab == 'buyer-orders' %}Track the status of your purchases.{% endif %}
+                                {% if request.GET.tab == 'buyer-cart' %}Review and manage items in your cart.{% endif %}
+                                {% if request.GET.tab == 'buyer-messages' %}Communicate with sellers and support.{% endif %}
+                                {% if request.GET.tab == 'profile-settings' %}Update your personal information and preferences.{% endif %}
+                            </p>
                         </div>
                         <div class="text-end">
-                            <small class="text-muted">Last updated: <span id="last-updated">Just now</span></small>
+                            <small class="text-muted">Last updated: Just now</small>
                         </div>
                     </div>
 
-                    <!-- Content Tabs -->
                     <div id="dashboard-content">
-                        <!-- Seller Overview Tab -->
+                        {% if request.GET.tab == 'seller-overview' or not request.GET.tab %}
                         <div id="seller-overview" class="dashboard-tab active">
-                            <!-- Stats Cards -->
                             <div class="row mb-4">
                                 <div class="col-xl-3 col-sm-6 mb-3">
                                     <div class="card stats-card">
@@ -335,17 +308,12 @@
                                                 <div class="col-8">
                                                     <div class="numbers">
                                                         <p class="text-sm mb-0 text-uppercase font-weight-bold">Today's Orders</p>
-                                                        <h5 class="font-weight-bolder mb-0" id="today-orders">12</h5>
-                                                        <p class="mb-0">
-                                                            <span class="text-success text-sm font-weight-bolder">+15%</span>
-                                                            since yesterday
-                                                        </p>
+                                                        <h5 class="font-weight-bolder mb-0">{{ today_orders_count|default:0 }}</h5>
+                                                        <p class="mb-0"><span class="text-success text-sm font-weight-bolder">+15%</span> since yesterday</p>
                                                     </div>
                                                 </div>
                                                 <div class="col-4 text-end">
-                                                    <div class="stats-icon bg-gradient-primary">
-                                                        <i class="fas fa-shopping-bag"></i>
-                                                    </div>
+                                                    <div class="stats-icon bg-gradient-primary"><i class="fas fa-shopping-bag"></i></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -358,17 +326,12 @@
                                                 <div class="col-8">
                                                     <div class="numbers">
                                                         <p class="text-sm mb-0 text-uppercase font-weight-bold">Today's Earnings</p>
-                                                        <h5 class="font-weight-bolder mb-0" id="today-earnings">Rs. 25,400</h5>
-                                                        <p class="mb-0">
-                                                            <span class="text-success text-sm font-weight-bolder">+8%</span>
-                                                            since yesterday
-                                                        </p>
+                                                        <h5 class="font-weight-bolder mb-0">Rs. {{ today_earnings|default:"0.00" }}</h5>
+                                                        <p class="mb-0"><span class="text-success text-sm font-weight-bolder">+8%</span> since yesterday</p>
                                                     </div>
                                                 </div>
                                                 <div class="col-4 text-end">
-                                                    <div class="stats-icon bg-gradient-success">
-                                                        <i class="fas fa-money-bill-wave"></i>
-                                                    </div>
+                                                    <div class="stats-icon bg-gradient-success"><i class="fas fa-money-bill-wave"></i></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -381,17 +344,12 @@
                                                 <div class="col-8">
                                                     <div class="numbers">
                                                         <p class="text-sm mb-0 text-uppercase font-weight-bold">Total Products</p>
-                                                        <h5 class="font-weight-bolder mb-0" id="total-products">45</h5>
-                                                        <p class="mb-0">
-                                                            <span class="text-info text-sm font-weight-bolder">+3</span>
-                                                            this week
-                                                        </p>
+                                                        <h5 class="font-weight-bolder mb-0">{{ total_products_count|default:0 }}</h5>
+                                                        <p class="mb-0"><span class="text-info text-sm font-weight-bolder">+3</span> this week</p>
                                                     </div>
                                                 </div>
                                                 <div class="col-4 text-end">
-                                                    <div class="stats-icon bg-gradient-warning">
-                                                        <i class="fas fa-boxes"></i>
-                                                    </div>
+                                                    <div class="stats-icon bg-gradient-warning"><i class="fas fa-boxes"></i></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -404,25 +362,18 @@
                                                 <div class="col-8">
                                                     <div class="numbers">
                                                         <p class="text-sm mb-0 text-uppercase font-weight-bold">New Messages</p>
-                                                        <h5 class="font-weight-bolder mb-0" id="new-messages">8</h5>
-                                                        <p class="mb-0">
-                                                            <span class="text-warning text-sm font-weight-bolder">+2</span>
-                                                            unread
-                                                        </p>
+                                                        <h5 class="font-weight-bolder mb-0">{{ new_messages_count|default:0 }}</h5>
+                                                        <p class="mb-0"><span class="text-warning text-sm font-weight-bolder">+2</span> unread</p>
                                                     </div>
                                                 </div>
                                                 <div class="col-4 text-end">
-                                                    <div class="stats-icon bg-gradient-info">
-                                                        <i class="fas fa-envelope"></i>
-                                                    </div>
+                                                    <div class="stats-icon bg-gradient-info"><i class="fas fa-envelope"></i></div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Charts Row -->
                             <div class="row mb-4">
                                 <div class="col-lg-8 mb-4">
                                     <div class="card content-card h-100">
@@ -442,55 +393,40 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="list-group list-group-flush">
+                                                {% for product in top_products %}
                                                 <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
                                                     <div class="d-flex align-items-center">
-                                                        <img src="static/images/products/product-placeholder.svg" alt="Wheat" class="product-thumbnail me-3">
+                                                        <img src="{{ product.image.url|default:'static/images/products/product-placeholder.svg' }}" alt="{{ product.name }}" class="product-thumbnail me-3">
                                                         <div>
-                                                            <h6 class="mb-0">Premium Wheat</h6>
-                                                            <small class="text-muted">24 orders</small>
+                                                            <h6 class="mb-0">{{ product.name }}</h6>
+                                                            <small class="text-muted">{{ product.orders_count|default:0 }} orders</small>
                                                         </div>
                                                     </div>
-                                                    <span class="text-success fw-bold">Rs. 12,500</span>
+                                                    <span class="text-success fw-bold">Rs. {{ product.revenue|default:"0.00" }}</span>
                                                 </div>
-                                                <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                                    <div class="d-flex align-items-center">
-                                                        <img src="static/images/products/product-placeholder.svg" alt="Rice" class="product-thumbnail me-3">
-                                                        <div>
-                                                            <h6 class="mb-0">Basmati Rice</h6>
-                                                            <small class="text-muted">18 orders</small>
-                                                        </div>
-                                                    </div>
-                                                    <span class="text-success fw-bold">Rs. 8,200</span>
-                                                </div>
-                                                <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                                    <div class="d-flex align-items-center">
-                                                        <img src="static/images/products/product-placeholder.svg" alt="Corn" class="product-thumbnail me-3">
-                                                        <div>
-                                                            <h6 class="mb-0">Fresh Corn</h6>
-                                                            <small class="text-muted">15 orders</small>
-                                                        </div>
-                                                    </div>
-                                                    <span class="text-success fw-bold">Rs. 5,800</span>
-                                                </div>
+                                                {% empty %}
+                                                <div class="text-center text-muted">No top products to display.</div>
+                                                {% endfor %}
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Seller Orders Tab -->
-                        <div id="seller-orders" class="dashboard-tab" style="display: none;">
+                        {% endif %}
+                        
+                        {% if request.GET.tab == 'seller-orders' %}
+                        <div id="seller-orders" class="dashboard-tab active">
                             <div class="card content-card">
                                 <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
                                     <h6 class="mb-0">Recent Orders</h6>
                                     <div>
-                                        <select class="form-select form-select-sm">
-                                            <option>All Orders</option>
-                                            <option>Pending</option>
-                                            <option>Processing</option>
-                                            <option>Completed</option>
-                                            <option>Cancelled</option>
+                                        <select class="form-select form-select-sm" onchange="window.location.href='?tab=seller-orders&status=' + this.value;">
+                                            <option value="">All Orders</option>
+                                            <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="processing" {% if request.GET.status == 'processing' %}selected{% endif %}>Processing</option>
+                                            <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+                                            <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
                                         </select>
                                     </div>
                                 </div>
@@ -509,31 +445,54 @@
                                                     <th>Actions</th>
                                                 </tr>
                                             </thead>
-                                            <tbody id="seller-orders-table">
-                                                <!-- Orders will be dynamically loaded here -->
+                                            <tbody>
+                                                {% for order in seller_orders %}
+                                                <tr>
+                                                    <td>#{{ order.id }}</td>
+                                                    <td>
+                                                        {% for item in order.items.all %}
+                                                        <small>{{ item.product.name }}</small>{% if not forloop.last %}, {% endif %}
+                                                        {% endfor %}
+                                                    </td>
+                                                    <td>{{ order.customer.full_name }}</td>
+                                                    <td>{{ order.total_quantity }}</td>
+                                                    <td>Rs. {{ order.total_amount }}</td>
+                                                    <td>
+                                                        <span class="order-status-badge status-{{ order.status|lower }}">
+                                                            {{ order.status }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                                    <td>
+                                                        <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-info">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr>
+                                                    <td colspan="8" class="text-center text-muted py-5">You have no orders yet.</td>
+                                                </tr>
+                                                {% endfor %}
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
+                        {% if tab == 'seller-products' %}
+                            <div id="seller-products" class="dashboard-tab active">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h6 class="mb-0">My Products</h6>
+                                    <a href="{% url 'crops:upload_crop' %}" class="btn btn-success">
+                                        <i class="fas fa-plus me-2"></i>Add Product
+                                    </a>
+                                </div>
+                        {% endif %}
 
-                        <!-- Seller Products Tab -->
-                        <div id="seller-products" class="dashboard-tab" style="display: none;">
-                            <div class="d-flex justify-content-between align-items-center mb-4">
-                                <h6 class="mb-0">My Products</h6>
-                                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProductModal">
-                                    <i class="fas fa-plus me-2"></i>Add Product
-                                </button>
-                            </div>
-                            
-                            <div class="row" id="seller-products-grid">
-                                <!-- Products will be dynamically loaded here -->
-                            </div>
-                        </div>
-
-                        <!-- Seller Messages Tab -->
-                        <div id="seller-messages" class="dashboard-tab" style="display: none;">
+                {% if request.GET.tab == 'seller-messages' %}
+                        <div id="seller-messages" class="dashboard-tab active">
                             <div class="row">
                                 <div class="col-lg-4">
                                     <div class="card content-card">
@@ -541,8 +500,20 @@
                                             <h6 class="mb-0">Conversations</h6>
                                         </div>
                                         <div class="card-body p-0">
-                                            <div class="list-group list-group-flush" id="conversations-list">
-                                                <!-- Conversations will be loaded here -->
+                                            <div class="list-group list-group-flush">
+                                                {% for conversation in seller_conversations %}
+                                                <a href="?tab=seller-messages&conversation={{ conversation.id }}" class="list-group-item list-group-item-action {% if request.GET.conversation|slugify == conversation.id|slugify %}active{% endif %}">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="flex-grow-1">
+                                                            <h6 class="mb-0">{{ conversation.user.full_name|default:conversation.user.email }}</h6>
+                                                            <small class="text-muted">{{ conversation.last_message.text|truncatechars:50 }}</small>
+                                                        </div>
+                                                        <span class="badge bg-success ms-2">{{ conversation.unread_messages }}</span>
+                                                    </div>
+                                                </a>
+                                                {% empty %}
+                                                <div class="text-center text-muted py-4">No conversations.</div>
+                                                {% endfor %}
                                             </div>
                                         </div>
                                     </div>
@@ -550,34 +521,49 @@
                                 <div class="col-lg-8">
                                     <div class="card content-card h-100">
                                         <div class="card-header bg-transparent">
-                                            <h6 class="mb-0" id="active-conversation-title">Select a conversation</h6>
+                                            <h6 class="mb-0">
+                                                {% if active_conversation %}
+                                                {{ active_conversation.user.full_name|default:active_conversation.user.email }}
+                                                {% else %}
+                                                Select a conversation
+                                                {% endif %}
+                                            </h6>
                                         </div>
-                                        <div class="card-body d-flex flex-column" id="chat-container">
-                                            <div class="flex-grow-1" id="chat-messages" style="height: 400px; overflow-y: auto;">
-                                                <div class="text-center text-muted mt-5">
-                                                    Select a conversation to start chatting
+                                        <div class="card-body d-flex flex-column">
+                                            <div class="flex-grow-1" style="height: 400px; overflow-y: auto;">
+                                                {% if active_conversation %}
+                                                {% for message in active_conversation.messages.all %}
+                                                <div class="chat-message {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+                                                    {{ message.text }}
+                                                    <small class="text-muted d-block mt-1">{{ message.timestamp|date:"H:i A" }}</small>
                                                 </div>
+                                                {% endfor %}
+                                                {% else %}
+                                                <div class="text-center text-muted mt-5">Select a conversation to start chatting.</div>
+                                                {% endif %}
                                             </div>
-                                            <div class="mt-3" id="chat-input-area" style="display: none;">
-                                                <div class="d-flex">
-                                                    <input type="text" class="form-control me-2" id="chat-input" placeholder="Type your message...">
-                                                    <button class="btn btn-outline-secondary me-2" id="attach-file-btn">
-                                                        <i class="fas fa-paperclip"></i>
-                                                    </button>
-                                                    <button class="btn btn-success" id="send-message-btn">
-                                                        <i class="fas fa-paper-plane"></i>
-                                                    </button>
-                                                </div>
-                                                <input type="file" id="file-input" multiple style="display: none;" accept="image/*,video/*,.pdf,.doc,.docx">
+                                            {% if active_conversation %}
+                                            <div class="mt-3">
+                                                <form method="post" action="{% url 'send_message' active_conversation.id %}">
+                                                    {% csrf_token %}
+                                                    <div class="d-flex">
+                                                        <input type="text" name="message" class="form-control me-2" placeholder="Type your message..." required>
+                                                        <button type="submit" class="btn btn-success">
+                                                            <i class="fas fa-paper-plane"></i>
+                                                        </button>
+                                                    </div>
+                                                </form>
                                             </div>
+                                            {% endif %}
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
 
-                        <!-- Buyer Overview Tab -->
-                        <div id="buyer-overview" class="dashboard-tab" style="display: none;">
+                        {% if request.GET.tab == 'buyer-overview' %}
+                        <div id="buyer-overview" class="dashboard-tab active">
                             <div class="row mb-4">
                                 <div class="col-lg-8">
                                     <div class="card content-card">
@@ -586,7 +572,17 @@
                                         </div>
                                         <div class="card-body">
                                             <div id="recent-purchases">
-                                                <!-- Recent purchases will be loaded here -->
+                                                {% for order in recent_buyer_orders %}
+                                                <div class="d-flex align-items-center justify-content-between border-bottom pb-2 pt-2">
+                                                    <div>
+                                                        <h6 class="mb-0">{{ order.items.first.product.name }}</h6>
+                                                        <small class="text-muted">Order #{{ order.id }} - {{ order.created_at|date:"M d, Y" }}</small>
+                                                    </div>
+                                                    <span class="fw-bold text-success">Rs. {{ order.total_amount }}</span>
+                                                </div>
+                                                {% empty %}
+                                                <div class="text-center text-muted py-5">You haven't made any purchases yet.</div>
+                                                {% endfor %}
                                             </div>
                                         </div>
                                     </div>
@@ -598,15 +594,15 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="text-center mb-3">
-                                                <h4 class="text-success mb-0" id="total-orders-count">24</h4>
+                                                <h4 class="text-success mb-0">{{ buyer_stats.total_orders|default:0 }}</h4>
                                                 <small class="text-muted">Total Orders</small>
                                             </div>
                                             <div class="text-center mb-3">
-                                                <h4 class="text-info mb-0" id="total-spent">Rs. 15,750</h4>
+                                                <h4 class="text-info mb-0">Rs. {{ buyer_stats.total_spent|default:"0.00" }}</h4>
                                                 <small class="text-muted">Total Spent</small>
                                             </div>
                                             <div class="text-center">
-                                                <h4 class="text-warning mb-0" id="pending-orders">3</h4>
+                                                <h4 class="text-warning mb-0">{{ buyer_stats.pending_orders|default:0 }}</h4>
                                                 <small class="text-muted">Pending Orders</small>
                                             </div>
                                         </div>
@@ -614,91 +610,98 @@
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
 
-                        <!-- Buyer Orders Tab -->
-                        <div id="buyer-orders" class="dashboard-tab" style="display: none;">
+                        {% if request.GET.tab == 'buyer-orders' %}
+                        <div id="buyer-orders" class="dashboard-tab active">
                             <div class="card content-card">
                                 <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
                                     <h6 class="mb-0">My Orders</h6>
                                     <div>
-                                        <select class="form-select form-select-sm">
-                                            <option>All Orders</option>
-                                            <option>Pending</option>
-                                            <option>Processing</option>
-                                            <option>Delivered</option>
-                                            <option>Cancelled</option>
+                                        <select class="form-select form-select-sm" onchange="window.location.href='?tab=buyer-orders&status=' + this.value;">
+                                            <option value="">All Orders</option>
+                                            <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="processing" {% if request.GET.status == 'processing' %}selected{% endif %}>Processing</option>
+                                            <option value="delivered" {% if request.GET.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                            <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="card-body">
                                     <div id="buyer-orders-list">
-                                        <!-- Buyer orders will be loaded here -->
+                                        {% for order in buyer_orders %}
+                                        <div class="card mb-3">
+                                            <div class="card-body d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <h5 class="mb-1">Order #{{ order.id }}</h5>
+                                                    <small class="text-muted">Placed on: {{ order.created_at|date:"M d, Y" }}</small>
+                                                </div>
+                                                <div>
+                                                    <span class="order-status-badge status-{{ order.status|lower }}">
+                                                        {{ order.status }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <ul class="list-group list-group-flush">
+                                                {% for item in order.items.all %}
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <span>{{ item.product.name }} (x{{ item.quantity }})</span>
+                                                    <span class="fw-bold">Rs. {{ item.price }}</span>
+                                                </li>
+                                                {% endfor %}
+                                            </ul>
+                                            <div class="card-footer text-end">
+                                                <strong>Total: Rs. {{ order.total_amount }}</strong>
+                                            </div>
+                                        </div>
+                                        {% empty %}
+                                        <div class="text-center text-muted py-5">You have not placed any orders yet.</div>
+                                        {% endfor %}
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
 
-                        <!-- Buyer Cart Tab -->
-                        <div id="buyer-cart" class="dashboard-tab" style="display: none;">
+                        {% if request.GET.tab == 'buyer-cart' %}
+                        <div id="buyer-cart" class="dashboard-tab active">
                             <div class="card content-card">
                                 <div class="card-header bg-transparent">
                                     <h6 class="mb-0">Shopping Cart</h6>
                                 </div>
                                 <div class="card-body">
                                     <div id="dashboard-cart-items">
-                                        <!-- Cart items will be loaded here -->
+                                        {% for item in cart_items %}
+                                        <div class="d-flex align-items-center justify-content-between border-bottom py-3">
+                                            <div class="d-flex align-items-center">
+                                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-thumbnail me-3">
+                                                <div>
+                                                    <h6 class="mb-0">{{ item.product.name }}</h6>
+                                                    <small class="text-muted">Quantity: {{ item.quantity }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <h5 class="mb-0 fw-bold">Rs. {{ item.subtotal }}</h5>
+                                                <a href="{% url 'remove_from_cart' item.id %}" class="text-danger small">Remove</a>
+                                            </div>
+                                        </div>
+                                        {% empty %}
+                                        <div class="text-center text-muted py-5">Your cart is empty.</div>
+                                        {% endfor %}
                                     </div>
+                                    {% if cart_items %}
+                                    <div class="text-end mt-4">
+                                        <h4>Total: Rs. {{ cart.total_price }}</h4>
+                                        <a href="{% url 'checkout' %}" class="btn btn-success mt-2">Proceed to Checkout</a>
+                                    </div>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
 
-                        <!-- Buyer Messages Tab -->
-                        <div id="buyer-messages" class="dashboard-tab" style="display: none;">
-                            <!-- Same structure as seller messages -->
-                            <div class="row">
-                                <div class="col-lg-4">
-                                    <div class="card content-card">
-                                        <div class="card-header bg-transparent">
-                                            <h6 class="mb-0">My Chats with Sellers</h6>
-                                        </div>
-                                        <div class="card-body p-0">
-                                            <div class="list-group list-group-flush" id="buyer-conversations-list">
-                                                <!-- Buyer conversations will be loaded here -->
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-8">
-                                    <div class="card content-card h-100">
-                                        <div class="card-header bg-transparent">
-                                            <h6 class="mb-0" id="buyer-chat-title">Select a conversation</h6>
-                                        </div>
-                                        <div class="card-body d-flex flex-column" id="buyer-chat-container">
-                                            <div class="flex-grow-1" id="buyer-chat-messages" style="height: 400px; overflow-y: auto;">
-                                                <div class="text-center text-muted mt-5">
-                                                    Select a conversation to start chatting
-                                                </div>
-                                            </div>
-                                            <div class="mt-3" id="buyer-chat-input-area" style="display: none;">
-                                                <div class="d-flex">
-                                                    <input type="text" class="form-control me-2" id="buyer-chat-input" placeholder="Type your message...">
-                                                    <button class="btn btn-outline-secondary me-2" id="buyer-attach-file-btn">
-                                                        <i class="fas fa-paperclip"></i>
-                                                    </button>
-                                                    <button class="btn btn-success" id="buyer-send-message-btn">
-                                                        <i class="fas fa-paper-plane"></i>
-                                                    </button>
-                                                </div>
-                                                <input type="file" id="buyer-file-input" multiple style="display: none;" accept="image/*,video/*,.pdf,.doc,.docx">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Profile Settings Tab -->
-                        <div id="profile-settings" class="dashboard-tab" style="display: none;">
+                        {% if request.GET.tab == 'profile-settings' %}
+                        <div id="profile-settings" class="dashboard-tab active">
                             <div class="row">
                                 <div class="col-lg-8">
                                     <div class="card content-card">
@@ -706,47 +709,48 @@
                                             <h6 class="mb-0">Profile Information</h6>
                                         </div>
                                         <div class="card-body">
-                                            <form id="profile-form">
+                                            <form method="post" action="{% url 'update_profile' %}" enctype="multipart/form-data">
+                                                {% csrf_token %}
                                                 <div class="mb-3">
                                                     <label class="form-label">Full Name</label>
-                                                    <input type="text" class="form-control" id="full-name" required>
+                                                    <input type="text" class="form-control" name="full_name" value="{{ request.user.full_name|default:'' }}">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label">Business Name</label>
-                                                    <input type="text" class="form-control" id="business-name">
+                                                    <input type="text" class="form-control" name="business_name" value="{{ request.user.business_name|default:'' }}">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label">Bio</label>
-                                                    <textarea class="form-control" id="bio" rows="3"></textarea>
+                                                    <textarea class="form-control" name="bio" rows="3">{{ request.user.bio|default:'' }}</textarea>
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label">Email</label>
-                                                    <input type="email" class="form-control" id="email">
+                                                    <input type="email" class="form-control" name="email" value="{{ request.user.email }}" disabled>
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label">Phone Number</label>
-                                                    <input type="tel" class="form-control" id="phone">
+                                                    <input type="tel" class="form-control" name="phone_number" value="{{ request.user.phone_number|default:'' }}">
                                                 </div>
                                                 <div class="row">
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">City</label>
-                                                        <input type="text" class="form-control" id="city">
+                                                        <input type="text" class="form-control" name="city" value="{{ request.user.city|default:'' }}">
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Province</label>
-                                                        <select class="form-select" id="province">
+                                                        <select class="form-select" name="province">
                                                             <option value="">Select Province</option>
-                                                            <option value="Punjab">Punjab</option>
-                                                            <option value="Sindh">Sindh</option>
-                                                            <option value="KPK">Khyber Pakhtunkhwa</option>
-                                                            <option value="Balochistan">Balochistan</option>
-                                                            <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+                                                            <option value="Punjab" {% if request.user.province == 'Punjab' %}selected{% endif %}>Punjab</option>
+                                                            <option value="Sindh" {% if request.user.province == 'Sindh' %}selected{% endif %}>Sindh</option>
+                                                            <option value="KPK" {% if request.user.province == 'KPK' %}selected{% endif %}>Khyber Pakhtunkhwa</option>
+                                                            <option value="Balochistan" {% if request.user.province == 'Balochistan' %}selected{% endif %}>Balochistan</option>
+                                                            <option value="Gilgit-Baltistan" {% if request.user.province == 'Gilgit-Baltistan' %}selected{% endif %}>Gilgit-Baltistan</option>
                                                         </select>
                                                     </div>
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label">Address</label>
-                                                    <textarea class="form-control" id="address" rows="3"></textarea>
+                                                    <textarea class="form-control" name="address" rows="3">{{ request.user.address|default:'' }}</textarea>
                                                 </div>
                                                 <button type="submit" class="btn btn-success">Save Changes</button>
                                             </form>
@@ -759,26 +763,28 @@
                                             <h6 class="mb-0">Profile Picture</h6>
                                         </div>
                                         <div class="card-body text-center">
-                                            <img src="static/images/farmer1.svg" alt="Profile" class="profile-avatar mb-3" id="profile-picture-preview">
-                                            <div class="mb-3">
-                                                <input type="file" id="profile-picture-input" accept="image/*" style="display: none;">
-                                                <button class="btn btn-outline-success" onclick="document.getElementById('profile-picture-input').click()">
-                                                    Change Picture
-                                                </button>
-                                            </div>
+                                            <img src="{% if request.user.profile_picture %}{{ request.user.profile_picture.url }}{% else %}{% static 'images/is.jpg' %}{% endif %}" alt="Profile" class="profile-avatar mb-3">
+                                            <form method="post" action="{% url 'update_profile_picture' %}" enctype="multipart/form-data">
+                                                {% csrf_token %}
+                                                <div class="mb-3">
+                                                    <input type="file" name="profile_picture" accept="image/*" class="form-control">
+                                                </div>
+                                                <button type="submit" class="btn btn-outline-success">Change Picture</button>
+                                            </form>
                                             <small class="text-muted">Recommended: Square image, at least 300x300px</small>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
+
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Add Product Modal -->
     <div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -787,15 +793,16 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="add-product-form">
+                        <a href="{% url 'crops:upload_crop' %}" class="btn btn-primary">Upload Your Crop</a>
+                        {% csrf_token %}
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Product Name *</label>
-                                <input type="text" class="form-control" id="product-name" required>
+                                <input type="text" class="form-control" name="name" required>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Category *</label>
-                                <select class="form-select" id="product-category" required>
+                                <select class="form-select" name="category" required>
                                     <option value="">Select Category</option>
                                     <option value="grains">Grains</option>
                                     <option value="vegetables">Vegetables</option>
@@ -807,21 +814,21 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Description *</label>
-                            <textarea class="form-control" id="product-description" rows="3" required></textarea>
+                            <textarea class="form-control" name="description" rows="3" required></textarea>
                         </div>
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">Original Price (Rs.) *</label>
-                                <input type="number" class="form-control" id="product-price" step="0.01" required>
+                                <input type="number" class="form-control" name="price" step="0.01" required>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">Discounted Price (Rs.) *</label>
-                                <input type="number" class="form-control" id="product-discounted-price" step="0.01" required>
+                                <input type="number" class="form-control" name="discounted_price" step="0.01" required>
                                 <small class="text-muted">Set same as original price if no discount</small>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">Unit *</label>
-                                <select class="form-select" id="product-unit" required>
+                                <select class="form-select" name="unit" required>
                                     <option value="">Select Unit</option>
                                     <option value="kg">Per Kg</option>
                                     <option value="dozen">Per Dozen</option>
@@ -831,20 +838,13 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <div class="alert alert-info" id="discount-preview" style="display: none;">
-                                <i class="fas fa-tag me-2"></i>
-                                <span id="discount-text">Discount: 0% OFF</span>
-                            </div>
-                        </div>
-                        <div class="mb-3">
                             <label class="form-label">Product Media (Images/Videos)</label>
-                            <div class="file-upload-area" id="product-image-upload">
+                            <div class="file-upload-area">
                                 <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
                                 <p class="mb-2">Drag and drop files here or click to browse</p>
                                 <small class="text-muted">Supports: JPG, PNG, MP4, WebM (Videos up to 50MB)</small>
-                                <input type="file" id="product-images" multiple accept="image/*,video/*" style="display: none;">
+                                <input type="file" name="product_media" multiple accept="image/*,video/*" class="form-control">
                             </div>
-                            <div id="image-preview" class="mt-3"></div>
                         </div>
                     </form>
                 </div>
@@ -856,13 +856,36 @@
         </div>
     </div>
 
-    <!-- Bootstrap 5 JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom JS -->
-    <script src="{% static 'js/data.js' %}"></script>
-    <script src="{% static 'js/main.js' %}"></script>
-    <script src="{% static 'js/auth-components.js' %}"></script>
-    <script src="{% static 'js/dashboard-system.js' %}"></script>
+    <script>
+        // Simple client-side script for chart rendering
+        document.addEventListener('DOMContentLoaded', function () {
+            const salesChartCtx = document.getElementById('salesChart');
+            if (salesChartCtx) {
+                new Chart(salesChartCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Sales (Rs.)',
+                            data: [12000, 15000, 10000, 18000, 25000, 22000, 28000],
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

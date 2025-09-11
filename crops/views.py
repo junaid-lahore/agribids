@@ -2,7 +2,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Crop, Category
-from .forms import CropForm
 from accounts.models import User # Aapka custom User model
 from rest_framework import generics, status
 from rest_framework.response import Response
@@ -17,6 +16,7 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView, D
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.shortcuts import get_object_or_404
+from .forms import CropForm
 
 # --- Web Views for Regular HTML/CSS/JS (forms ke liye) ---
 DELIVERY_CHARGE = 400
@@ -24,7 +24,7 @@ DELIVERY_CHARGE = 400
 # Public list (all active crops)
 class CropListView(ListView):
     model = Crop
-    template_name = "crops/crop_list.html"
+    template_name = "crops.html"
     context_object_name = "crops"
     paginate_by = 12
 
@@ -34,12 +34,12 @@ class CropListView(ListView):
 # Public detail
 class CropDetailView(DetailView):
     model = Crop
-    template_name = "crops/crop_detail.html"
+    template_name = "crops.html"
     context_object_name = "crop"
 
 # User Dashboard (only user's own crops)
 class DashboardView(LoginRequiredMixin, TemplateView):
-    template_name = "crops/dashboard.html"
+    template_name = "dashboard.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -50,7 +50,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 class CropCreateView(LoginRequiredMixin, CreateView):
     model = Crop
     form_class = CropForm
-    template_name = "crops/crop_form.html"
+    template_name = "crops.html"
     success_url = reverse_lazy("crops:dashboard")
 
     def form_valid(self, form):
@@ -76,7 +76,7 @@ class OwnerRequiredMixin(UserPassesTestMixin):
 class CropUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
     model = Crop
     form_class = CropForm
-    template_name = "crops/crop_form.html"
+    template_name = "crops.html"
     success_url = reverse_lazy("crops:dashboard")
 
     def form_valid(self, form):
@@ -86,7 +86,7 @@ class CropUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
 # Delete
 class CropDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     model = Crop
-    template_name = "crops/crop_confirm_delete.html"
+    template_name = "crops.html"
     success_url = reverse_lazy("crops:dashboard")
 
     def delete(self, request, *args, **kwargs):
@@ -95,15 +95,12 @@ class CropDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     
     
 def upload_crop_view(request):
-    return render(request, "upload_crop.html")
+    return render(request, "crops.html")
 
 def crops_list(request):
-    crops = Crop.objects.filter(is_active=True).order_by('-created_at')
+    crops = Crop.objects.all().order_by('-uploaded_at')   # sab crops latest first
     return render(request, 'crops.html', {'crops': crops})
 
-def crops(request):
-    crops = Crop.objects.filter(is_active=True)  # sirf active crops dikhao
-    return render(request, 'crops.html', {'crops': crops})
 
 def add_crop(request):
     if request.method == "POST":
@@ -113,42 +110,52 @@ def add_crop(request):
             return redirect('crops')  # crops page ka name apke url me hona chahiye
     else:
         form = CropForm()
-    return render(request, 'crops/add_crop.html', {'form': form})
+    return render(request, 'upload_crop.html', {'form': form})
 
+
+# ✅ Upload Crop View
 @login_required
 def upload_crop(request):
     if request.method == "POST":
-        form = CropForm(request.POST, request.FILES)
-        if form.is_valid():
-            crop = form.save(commit=False)
-            crop.user = request.user
-            crop.save()
-            return redirect("upload_crop")  # refresh kare aur new crop show ho
-    else:
-        form = CropForm()
+        name = request.POST.get("name")
+        category = request.POST.get("category")
+        description = request.POST.get("description")
+        price = request.POST.get("price")
+        unit = request.POST.get("unit")
+        image = request.FILES.get("image")
 
-    # Current user ke uploaded crops dikhana
-    crops = Crop.objects.filter(user=request.user).order_by("-uploaded_at")
-    return render(request, "crops/upload_crop.html", {"form": form, "crops": crops})
+        if not (name and category and description and price and unit and image):
+            messages.error(request, "⚠ Please fill all required fields.")
+            return redirect("crops")
+
+        crop = Crop.objects.create(
+            name=name,
+            category=category,
+            description=description,
+            price=price,
+            unit=unit,
+            image=image,
+            seller=request.user,
+        )
+        messages.success(request, "✅ Crop uploaded successfully!")
+        return redirect("dashboard")
+
+    return render(request, "upload_crop.html")
 
 # Add to cart function
 def add_to_cart(request, crop_id):
     crop = get_object_or_404(Crop, id=crop_id)
-    cart = request.session.get('cart', {})
-    crop_id_str = str(crop.id)
+    # Yahan aap cart logic likh sakte ho
+    return redirect('crops')
 
-    if crop_id_str in cart:
-        cart[crop_id_str]['quantity'] += 1
-    else:
-        cart[crop_id_str] = {
-            'name': crop.name,
-            'price': float(crop.price),
-            'quantity': 1,
-            'delivery_charge': float(crop.delivery_charge)
-        }
+def direct_order(request, crop_id):
+    crop = get_object_or_404(Crop, id=crop_id)
+    # order logic yahan
+    return redirect('crops')
 
-    request.session['cart'] = cart
-    return redirect('crops:cart_view')
+def chat_with_seller(request, seller_id):
+    # chat logic yahan
+    return render(request, 'chat.html', {'seller_id': seller_id})
 
 # Remove product from cart
 def remove_from_cart(request, crop_id):

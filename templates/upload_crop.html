@@ -2,107 +2,198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Upload Your Crop | AgriBids</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body {
-      background: linear-gradient(135deg, #f0fff4, #e6ffe6);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-    .upload-card {
-      max-width: 850px;
-      width: 100%;
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0px 8px 20px rgba(0,0,0,0.15);
-      padding: 30px;
-      transition: 0.3s;
-    }
-    .upload-card:hover {
-      transform: scale(1.01);
-    }
-    .form-control, .btn { border-radius: 12px; }
-    .crop-list .card {
-      border: none;
-      border-radius: 15px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      transition: 0.3s;
-    }
-    .crop-list .card:hover {
-      transform: translateY(-5px);
-    }
-    .crop-img {
-      height: 180px;
-      object-fit: cover;
-      border-top-left-radius: 15px;
-      border-top-right-radius: 15px;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Your Crop | Agribids</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Specific styles for upload page */
+        .upload-card {
+            max-width: 850px;
+            width: 100%;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.15);
+            padding: 30px;
+            transition: 0.3s;
+        }
+        .upload-card:hover { transform: scale(1.01); }
+        .form-control, .btn { border-radius: 12px; }
+        .crop-list .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+        .crop-list .card:hover { transform: translateY(-5px); }
+        .crop-img { height: 180px; object-fit: cover; border-top-left-radius: 15px; border-top-right-radius: 15px; }
+        .full-page-bg {
+            background: linear-gradient(135deg, #f0fff4, #e6ffe6);
+            min-height: 100vh;
+            padding: 20px;
+        }
+    </style>
 </head>
 <body>
-
-  <div class="upload-card">
-    <!-- 🔹 Agribids Logo -->
-    <div class="text-center mb-4">
-      <img src="{% static 'images/logo.svg' %}" alt="Agribids Logo" width="120">
-      <h3 class="mt-3">Upload Your Crop</h3>
-      <p class="text-muted">List your crops on AgriBids marketplace and connect with buyers instantly.</p>
-    </div>
-
-    <!-- 🔹 Upload Form -->
-    <form method="POST" enctype="multipart/form-data" class="mb-4">
-      {% csrf_token %}
-      <div class="row g-3">
-        <div class="col-md-6">
-          {{ form.name.label_tag }}
-          {{ form.name }}
-        </div>
-        <div class="col-md-6">
-          {{ form.price.label_tag }}
-          {{ form.price }}
-        </div>
-        <div class="col-12">
-          {{ form.description.label_tag }}
-          {{ form.description }}
-        </div>
-        <div class="col-12">
-          {{ form.crop_image.label_tag }}
-          {{ form.crop_image }}
-        </div>
-      </div>
-      <button type="submit" class="btn btn-success w-100 mt-3">+ Upload Crop</button>
-    </form>
-
-    <!-- 🔹 Uploaded Crops -->
-    {% if crops %}
-    <h5 class="mb-3">📦 Your Uploaded Crops</h5>
-    <div class="row g-4 crop-list">
-      {% for crop in crops %}
-        <div class="col-md-4 col-sm-6">
-          <div class="card h-100">
-            <img src="{{ crop.crop_image.url }}" class="crop-img" alt="{{ crop.name }}">
-            <div class="card-body">
-              <h6 class="card-title">{{ crop.name }}</h6>
-              <p class="text-muted small mb-1">{{ crop.description|truncatechars:80 }}</p>
-              <p class="fw-bold text-success">Rs. {{ crop.price }}</p>
-              <small class="text-muted d-block">
-                👤 {{ crop.seller.username }} <br>
-                ⏱ {{ crop.uploaded_at|date:"M d, Y H:i" }}
-              </small>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
+        <div class="container">
+            <a class="navbar-brand logo" href="{% url 'home' %}">
+                Agribids
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops' %}">Crops</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'services' %}">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cart' %}">
+                            <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger">{{ cart|length }}</span>
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'crops:chatbot' %}">Chat with Support</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}{% static 'images/is.jpg' %}{% endif %}" alt="Profile" class="rounded-circle" width="32" height="32">
+                                <span class="ms-2">{{ user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
+                        </li>
+                    {% endif %}
+                </ul>
             </div>
-          </div>
         </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-  </div>
+    </nav>
+    
+    <div class="container-fluid full-page-bg d-flex flex-column align-items-center justify-content-center py-5">
+        <div class="upload-card">
+            <div class="text-center mb-4">
+                <h3 class="mt-3">Upload Your Crop</h3>
+                <p class="text-muted">List your crops on Agribids marketplace and connect with buyers instantly.</p>
+            </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" class="mb-4">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="id_name" class="form-label">Product Name *</label>
+                        <input type="text" class="form-control" id="id_name" name="name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="id_category" class="form-label">Category *</label>
+                        <select class="form-select" id="id_category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="grains">Grains</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="dairy">Dairy</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="id_description" class="form-label">Description *</label>
+                        <textarea class="form-control" id="id_description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="id_original_price" class="form-label">Original Price (Rs.) *</label>
+                        <input type="number" class="form-control" id="id_original_price" name="original_price" step="0.01" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="id_discounted_price" class="form-label">Discounted Price (Rs.) *</label>
+                        <input type="number" class="form-control" id="id_discounted_price" name="discounted_price" step="0.01" required>
+                        <small class="text-muted">Set same as original price if no discount</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="id_unit" class="form-label">Unit *</label>
+                        <select class="form-select" id="id_unit" name="unit" required>
+                            <option value="">Select Unit</option>
+                            <option value="kg">Per Kg</option>
+                            <option value="dozen">Per Dozen</option>
+                            <option value="piece">Per Piece</option>
+                            <option value="liter">Per Liter</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Product Media (Images/Videos)</label>
+                        <div class="file-upload-area text-center border rounded p-4">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <p class="mb-2">Drag and drop files here or click to browse</p>
+                            <small class="text-muted">Supports: JPG, PNG, MP4, WebM (Videos up to 50MB)</small>
+                            <input type="file" name="product_media" multiple accept="image/*,video/*" class="form-control mt-2">
+                        </div>
+                    </div>
+                </div>
+                {% csrf_token %}
+                {{ form.as_p }}
+                <form method="post" enctype="multipart/form-data">
+                <button type="submit" class="btn btn-success w-100 mt-4">
+                    Add Product
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5><i class="fas fa-leaf me-2"></i>Agribids</h5>
+                    <p>Connecting farmers directly with consumers across Pakistan.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
+                        <li><a href="{% url 'crops' %}" class="text-white">Crops</a></li>
+                        <li><a href="{% url 'services' %}" class="text-white">Services</a></li>
+                        <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>Contact Us</h5>
+                    <address>
+                        <i class="fas fa-map-marker-alt me-2"></i> Islamabad, Pakistan<br>
+                        <i class="fas fa-phone me-2"></i> +92 300 1234567<br>
+                        <i class="fas fa-envelope me-2"></i> info@agrimarket.pk
+                    </address>
+                </div>
+            </div>
+            <div class="text-center pt-3 border-top">
+                <p>&copy; 2023 Agribids. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -32,7 +32,8 @@ def checkout(request):
 
 # Dashboard Page
 def dashboard(request):
-    return render(request, 'dashboard.html', {"products": []}) # Pass an empty list as a placeholder
+    tab = request.GET.get('tab', None)  # tab ka value GET se le raha hai
+    return render(request, "dashboard.html", {"tab": tab})
 
 # Product Detail Page
 def product_detail(request):
@@ -42,8 +43,6 @@ def product_detail(request):
 def services(request):
     return render(request, "services.html")
 
-def upload_crop_view(request):
-    return render(request, "upload_crop.html")
 
 # -------------------- SIGNUP VIEW --------------------
 # ---------------- Signup View ---------------- #
