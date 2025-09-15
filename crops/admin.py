@@ -1,29 +1,30 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Crop, Category
+from .models import Crop, Category, CropImage
+from .models import Service, ServiceImage
 
-@admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("id", "name")
-    search_fields = ("name",)
+class CropImageInline(admin.TabularInline):
+    model = CropImage
+    extra = 1  # number of empty image rows shown by default
+    max_num = 4  # optional, admin will limit to 4
 
 @admin.register(Crop)
 class CropAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "price", "location", "seller", "uploaded_at")
-    readonly_fields = ("seller",)  
+    list_display = ('name', 'seller', 'price','location', 'quantity_available', 'is_active')
+    inlines = [CropImageInline]
 
-    list_filter = ("is_active", "category", "uploaded_at")
-    search_fields = ("name", "location", "seller__username")
+@admin.register(CropImage)
+class CropImageAdmin(admin.ModelAdmin):
+    list_display = ('crop', 'image')
+    
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ('title', 'price', 'unit', 'provider')
+    search_fields = ('title', 'provider')
 
-    def save_model(self, request, obj, form, change):
-        """Set seller automatically when creating new Crop"""
-        if not obj.pk:
-            obj.seller = request.user
-            obj.created_by = request.user  # optional, only if field exists
-        super().save_model(request, obj, form, change)
+admin.site.register(Service, ServiceAdmin)
 
-    def image_tag(self, obj):
-        if obj.crop_image:
-            return format_html('<img src="{}" width="50" />', obj.crop_image.url)
-        return "No Image"
-    image_tag.short_description = 'Image'
+class ServiceImageInline(admin.TabularInline):
+    model = ServiceImage
+    extra = 3  # kitne empty image fields show kare by default
+    
+    admin.site.register(ServiceImage)

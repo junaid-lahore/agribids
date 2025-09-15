@@ -8,6 +8,7 @@ from .forms import CustomAuthenticationForm
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth import get_user_model,login as auth_login, logout as auth_logout
+from crops.models import Crop
 import random
 User = get_user_model()
 
@@ -33,7 +34,9 @@ def checkout(request):
 # Dashboard Page
 def dashboard(request):
     tab = request.GET.get('tab', None)  # tab ka value GET se le raha hai
-    return render(request, "dashboard.html", {"tab": tab})
+    products = Crop.objects.filter(seller=request.user)
+    print(products)
+    return render(request, "dashboard.html", {"tab": tab,'top_products':products})
 
 # Product Detail Page
 def product_detail(request):

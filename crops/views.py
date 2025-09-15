@@ -1,7 +1,7 @@
 # crops/views.py
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Crop, Category
+from .models import Crop, Category, CropImage
 from accounts.models import User # Aapka custom User model
 from rest_framework import generics, status
 from rest_framework.response import Response
@@ -17,6 +17,14 @@ from django.urls import reverse_lazy
 from django.contrib import messages
 from django.shortcuts import get_object_or_404
 from .forms import CropForm
+from django.contrib import messages
+from django.db import transaction
+from .models import Service
+from django.core.files.uploadedfile import UploadedFile
+
+MAX_IMAGES = 4
+MAX_IMAGE_SIZE = 5 * 1024 * 1024   # 5 MB
+ALLOWED_IMAGE_TYPES = ('image/jpeg', 'image/png', 'image/webp')
 
 # --- Web Views for Regular HTML/CSS/JS (forms ke liye) ---
 DELIVERY_CHARGE = 400
@@ -34,8 +42,17 @@ class CropListView(ListView):
 # Public detail
 class CropDetailView(DetailView):
     model = Crop
-    template_name = "crops.html"
+    template_name = "product_detail.html"
     context_object_name = "crop"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        crop = self.get_object()
+        # Example: category based related products
+        context["related_crops"] = Crop.objects.filter(
+            category=crop.category
+        ).exclude(id=crop.id)[:3]  # same category, exclude current crop
+        return context
 
 # User Dashboard (only user's own crops)
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -98,7 +115,8 @@ def upload_crop_view(request):
     return render(request, "crops.html")
 
 def crops_list(request):
-    crops = Crop.objects.all().order_by('-uploaded_at')   # sab crops latest first
+    crops = Crop.objects.all().order_by('-uploaded_at').select_related('category', 'seller')
+    print(crops)# sab crops latest first
     return render(request, 'crops.html', {'crops': crops})
 
 
@@ -115,32 +133,52 @@ def add_crop(request):
 
 # ✅ Upload Crop View
 @login_required
+@transaction.atomic
 def upload_crop(request):
+    """ Allow authenticated users (admin or normal) to upload crops with up to 4 images """
     if request.method == "POST":
-        name = request.POST.get("name")
-        category = request.POST.get("category")
-        description = request.POST.get("description")
-        price = request.POST.get("price")
-        unit = request.POST.get("unit")
-        image = request.FILES.get("image")
+        form = CropForm(request.POST, request.FILES)
+        files = request.FILES.getlist("images")
 
-        if not (name and category and description and price and unit and image):
-            messages.error(request, "⚠ Please fill all required fields.")
-            return redirect("crops")
+        if form.is_valid():
+            # Check image count
+            if len(files) > MAX_IMAGES:
+                messages.error(request, f"You can upload up to {MAX_IMAGES} images only.")
+                return redirect("crops:upload_crop")
 
-        crop = Crop.objects.create(
-            name=name,
-            category=category,
-            description=description,
-            price=price,
-            unit=unit,
-            image=image,
-            seller=request.user,
-        )
-        messages.success(request, "✅ Crop uploaded successfully!")
-        return redirect("dashboard")
+            crop = form.save(commit=False)
+            crop.seller = request.user
+            crop.save()
 
-    return render(request, "upload_crop.html")
+            # Save images
+            for file in files:
+                if isinstance(file, UploadedFile):
+                    # Validate size
+                    if file.size > MAX_IMAGE_SIZE:
+                        messages.error(request, f"{file.name} is too large (max 5MB).")
+                        continue
+
+                    # Validate type
+                    if file.content_type not in ALLOWED_IMAGE_TYPES:
+                        messages.error(request, f"{file.name} is not a valid image type.")
+                        continue
+
+                    # Save image
+                    CropImage.objects.create(crop=crop, image=file)
+
+            messages.success(request, "✅ Crop uploaded successfully!")
+            return redirect("crops:crops_list")  # apna crop list view ka naam lagana
+
+        else:
+            messages.error(request, "❌ Please correct the errors in the form.")
+    else:
+        form = CropForm()
+
+    return render(request, "upload_crop.html", {
+        "form": form,
+        "max_images": MAX_IMAGES,
+        "MAX_IMAGE_SIZE": MAX_IMAGE_SIZE,
+    })
 
 # Add to cart function
 def add_to_cart(request, crop_id):
@@ -167,13 +205,13 @@ def remove_from_cart(request, crop_id):
     return redirect('crops:cart_view')
 
 # Show cart page
-def cart_view(request):
+def view_cart(request):
     cart = request.session.get('cart', {})
     delivery_charge = sum(item.get('delivery_charge', 0) for item in cart.values())
     subtotal = sum(item['price'] * item['quantity'] for item in cart.values())
     total = subtotal + delivery_charge
 
-    return render(request, 'cart.html', {
+    return render(request, 'crops:cart.html', {
         'cart': cart,
         'subtotal': subtotal,
         'delivery_charge': delivery_charge,
@@ -181,41 +219,30 @@ def cart_view(request):
     })
     
 @login_required
-def confirm_order(request):
-    cart = request.session.get('cart', {})
-    if not cart:
-        return redirect('crops:cart_view')
+def direct_order(request, crop_id):
+    crop = get_object_or_404(Crop, id=crop_id)
 
-    delivery_charge = 200  # ya dynamically calculate karo
-    subtotal = sum(item['price'] * item['quantity'] for item in cart.values())
-    total = subtotal + delivery_charge
+    if request.method == "POST":
+        quantity = int(request.POST.get("quantity", 1))
 
-    if request.method == 'POST':
-        # Order save karna
-        order = Order.objects.create(
-            user=request.user,
-            total_price=total,
-            delivery_charge=delivery_charge,
-        )
-        # Order items save karo
-        for key, item in cart.items():
-            crop_obj = Crop.objects.get(id=key)
-            OrderItem.objects.create(
-                order=order,
-                crop=crop_obj,
-                quantity=item['quantity'],
-                price=item['price'],
-            )
-        # Cart clear karo
-        request.session['cart'] = {}
-        return render(request, 'order_success.html', {'order': order})
+        # Basic calculation
+        subtotal = crop.price * quantity
+        delivery_charge = 200   # fix ya db se le sakte ho
+        total = subtotal + delivery_charge
 
-    return render(request, 'confirm_order.html', {
-        'cart': cart,
-        'subtotal': subtotal,
-        'delivery_charge': delivery_charge,
-        'total': total,
-    })
+        # Yahan tum order model me save bhi kar sakte ho
+        # agar tumne Order model banaya hai to:
+        # Order.objects.create(user=request.user, crop=crop, quantity=quantity, total_price=total)
+
+        return render(request, "crops/order_success.html", {
+            "crop": crop,
+            "quantity": quantity,
+            "subtotal": subtotal,
+            "delivery_charge": delivery_charge,
+            "total": total,
+        })
+
+    return render(request, "crops/direct_order.html", {"crop": crop})
 
 
 @login_required
@@ -267,3 +294,53 @@ class MyCropsListAPIView(generics.ListAPIView):
     def get_queryset(self):
         # Sirf logged-in user ki crops dikhaein
         return Crop.objects.filter(user=self.request.user)
+    
+@login_required
+@transaction.atomic
+def update_profile(request):
+    if request.method == 'POST':
+        # Get the related Profile object for the logged-in user
+        user_profile = request.user.profile
+        
+        # Update the fields based on the form data
+        user_profile.full_name = request.POST.get('full_name', '')
+        user_profile.business_name = request.POST.get('business_name', '')
+        user_profile.bio = request.POST.get('bio', '')
+        user_profile.phone_number = request.POST.get('phone_number', '')
+        user_profile.city = request.POST.get('city', '')
+        user_profile.province = request.POST.get('province', '')
+        
+        # Save the updated profile information
+        user_profile.save()
+        
+        # Add a success message to display on the next page
+        messages.success(request, 'Aapki profile kamyabi se update ho gayi hai!')
+        
+    # Redirect back to the dashboard page after the update
+    return redirect('dashboard')
+
+@login_required
+@transaction.atomic
+def update_profile_picture(request):
+    if request.method == 'POST' and 'profile_picture' in request.FILES:
+        user_profile = request.user.profile
+        
+        # Get the uploaded file and save it
+        user_profile.profile_picture = request.FILES['profile_picture']
+        
+        # Save the profile to update the picture
+        user_profile.save()
+        
+        # Add a success message
+        messages.success(request, 'Aapki profile picture kamyabi se badal di gayi hai!')
+        
+    return redirect('dashboard')
+
+def services_list(request):
+    services = Service.objects.filter(is_active=True)
+    return render(request, 'services.html', {'services': services})
+
+class ServiceDetailView(DetailView):
+    model = Service
+    template_name = "service_detail.html"
+    context_object_name = "service"

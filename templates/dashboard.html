@@ -168,10 +168,10 @@
                         <a class="nav-link" href="{% url 'home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'crops' %}">Crops</a>
+                        <a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'services' %}">Services</a>
+                        <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'cart' %}">
@@ -202,23 +202,23 @@
             <div class="col-md-3 col-lg-2 px-0">
                 <div class="dashboard-sidebar p-3">
                     <div class="text-center mb-4">
-                        <img src="{% static 'images/is.jpg' %}" alt="Profile" class="profile-avatar mb-3">
-                        <h5 class="text-white mb-1">{{ request.user.email }}</h5>
-                        <p class="text-white mb-1">{{ request.user.business_name|default:" " }}</p>
+                        <img src="{% static 'images/is.webp' %}" alt="Profile" class="profile-avatar mb-3">
+                        <h5 class="text-white mb-1">{{ request.user.full_name }}</h5>
+                        {% comment %} <p class="text-white mb-1">{{ request.user.business_name|default:" Koi b business_name" }}</p> {% endcomment %}
                         <p class="text-white-50 mb-1">{{ request.user.bio|default:" " }}</p>
                         <p class="text-white-50 mb-1">{{ request.user.location|default:" " }}</p>
                         <p class="text-white mt-2">
                             <strong>Email:</strong> {{ request.user.email }} <br>
-                            <strong>Profile #:</strong> {{ request.user.id }}
+                            {% comment %} <strong>Name:</strong> {{ request.user.id }} {% endcomment %}
                         </p>
                         <div class="d-flex align-items-center justify-content-center gap-2 mt-2">
                             <span class="badge bg-light text-dark">
                                 <i class="fas fa-user-friends me-1"></i>
                                 <span>{{ request.user.followers_count|default:0 }}</span> Followers
                             </span>
-                            <a href="?tab=profile-settings" class="btn btn-sm btn-light" title="Edit Profile">
+                            {% comment %} <a href="?tab=profile-settings" class="btn btn-sm btn-light" title="Edit Profile">
                                 <i class="fas fa-pencil-alt"></i>
-                            </a>
+                            </a> {% endcomment %}
                         </div>
                     </div>
 
@@ -396,7 +396,7 @@
                                                 {% for product in top_products %}
                                                 <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
                                                     <div class="d-flex align-items-center">
-                                                        <img src="{{ product.image.url|default:'static/images/products/product-placeholder.svg' }}" alt="{{ product.name }}" class="product-thumbnail me-3">
+                                                        <img src="{{ product.crop_image.url|default:'static/images/products/product-placeholder.svg' }}" alt="{{ product.name }}" class="product-thumbnail me-3">
                                                         <div>
                                                             <h6 class="mb-0">{{ product.name }}</h6>
                                                             <small class="text-muted">{{ product.orders_count|default:0 }} orders</small>
@@ -485,6 +485,31 @@
                             <div id="seller-products" class="dashboard-tab active">
                                 <div class="d-flex justify-content-between align-items-center mb-4">
                                     <h6 class="mb-0">My Products</h6>
+                                                                  <div class="col-lg-4">
+                                    <div class="card content-card h-100">
+                                        <div class="card-header bg-transparent">
+                                            <h6 class="mb-0">Top Products</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="list-group list-group-flush">
+                                                {% for product in top_products %}
+                                                <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                                                    <div class="d-flex align-items-center">
+                                                        <img src="{{ product.crop_image.url|default:'static/images/products/product-placeholder.svg' }}" alt="{{ product.name }}" class="product-thumbnail me-3">
+                                                        <div>
+                                                            <h6 class="mb-0">{{ product.name }}</h6>
+                                                            <small class="text-muted">{{ product.orders_count|default:0 }} orders</small>
+                                                        </div>
+                                                    </div>
+                                                    <span class="text-success fw-bold">Rs. {{ product.revenue|default:"0.00" }}</span>
+                                                </div>
+                                                {% empty %}
+                                                <div class="text-center text-muted">No top products to display.</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                     <a href="{% url 'crops:upload_crop' %}" class="btn btn-success">
                                         <i class="fas fa-plus me-2"></i>Add Product
                                     </a>
@@ -674,7 +699,7 @@
                                         {% for item in cart_items %}
                                         <div class="d-flex align-items-center justify-content-between border-bottom py-3">
                                             <div class="d-flex align-items-center">
-                                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-thumbnail me-3">
+                                                <img src="{{ item.product.crop_image.url }}" alt="{{ item.product.name }}" class="product-thumbnail me-3">
                                                 <div>
                                                     <h6 class="mb-0">{{ item.product.name }}</h6>
                                                     <small class="text-muted">Quantity: {{ item.quantity }}</small>

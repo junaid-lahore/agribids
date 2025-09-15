@@ -35,13 +35,32 @@
             font-weight: 900;
             color: #198754;
         }
+        .btn-success {
+            background-color: #198754;
+            border-color: #198754;
+            border-radius: 8px;
+        }
+        .btn-success:hover {
+            background-color: #157347;
+            border-color: #157347;
+        }
         .btn-primary {
             background-color: #198754;
             border-color: #198754;
+            border-radius: 8px;
         }
         .btn-primary:hover {
             background-color: #157347;
             border-color: #157347;
+        }
+        .btn-outline-success {
+            color: #198754;
+            border-color: #198754;
+            border-radius: 8px;
+        }
+        .btn-outline-success:hover {
+            background-color: #198754;
+            color: #fff;
         }
         .navbar-brand.logo {
             font-family: 'Playfair Display', serif;
@@ -67,10 +86,10 @@
                         <a class="nav-link active" aria-current="page" href="{% url 'crops:crops_list' %}">Crops</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'services' %}">Services</a>
+                        <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'cart' %}">
+                        <a class="nav-link" href="{% url 'crops:view_cart' %}">
                             <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
                         </a>
                     </li>
@@ -98,7 +117,7 @@
             </div>
         </div>
     </nav>
-       <!-- Crops Section -->
+        <!-- Crops Section -->
     <section class="py-5">
         <div class="container">
             <div class="row mb-4 align-items-center">
@@ -117,65 +136,71 @@
                 </div>
             </div>
 
-            <div class="row g-4">
-                {% for crop in crops %}
-                    <div class="col-lg-4 col-md-6 col-sm-12">
-                        <div class="card crop-card h-100 shadow-sm">
-                            {% if crop.image %}
-                                <img src="{{ crop.image.url }}" class="crop-img card-img-top" alt="{{ crop.name }}">
-                            {% else %}
-                                <img src="{% static 'images/default-crop.png' %}" class="crop-img card-img-top" alt="No Image">
-                            {% endif %}
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title">{{ crop.name }}</h5>
-                                <p class="text-muted small mb-2">{{ crop.description|truncatewords:15 }}</p>
-                                <p class="fw-bold text-success">Rs. {{ crop.price }}</p>
-                                {% if crop.quantity_available %}
-                                    <p><strong>Quantity:</strong> {{ crop.quantity_available }}</p>
-                                {% endif %}
-                                {% if crop.location %}
-                                    <p><strong>Location:</strong> {{ crop.location }}</p>
-                                {% endif %}
-                                <a href="{% url 'crops:add_to_cart' crop.id %}" class="btn btn-primary mt-auto">Add to Cart</a>
-                            </div>
-                            <div class="card-footer text-muted small">
-                                Uploaded by {{ crop.seller.username }} on {{ crop.uploaded_at|date:"M d, Y" }}
-                            </div>
-                        </div>
-                    </div>
-                {% empty %}
-                    <p class="text-center text-muted mt-4">No crops available at the moment.</p>
-                {% endfor %}
-            </div>
+           <div class="row g-4">
+{% for crop in crops %}
+  <div class="col-lg-4 col-md-6 col-sm-12">
+    <div class="card crop-card h-100 shadow-sm">
+
+      <!-- Agar crop ke multiple images hain to carousel banao -->
+      {% if crop.images.all %}
+        <div id="carouselCrop{{ crop.id }}" class="carousel slide" data-bs-ride="carousel">
+          <div class="carousel-inner">
+            {% for img in crop.images.all %}
+              <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <a href="{% url 'crops:product_detail' crop.id %}">
+                  <img src="{{ img.image.url }}" class="d-block w-100 card-img-top" alt="{{ crop.name }}">
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+          {% if crop.images.count > 1 %}
+            <!-- Carousel controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselCrop{{ crop.id }}" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselCrop{{ crop.id }}" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Next</span>
+            </button>
+          {% endif %}
         </div>
-    </section>
-<div class="container mt-5">
-    <h2 class="mb-4">Available Crops</h2>
-    <div class="row">
-        {% for crop in crops %}
-        <div class="col-md-4 col-sm-6 mb-4">
-            <div class="card h-100">
-                {% if crop.image %}
-                    <img src="{{ crop.image.url }}" class="card-img-top" alt="{{ crop.name }}">
-                {% else %}
-                    <img src="{% static 'images/default-crop.png' %}" class="card-img-top" alt="No Image">
-                {% endif %}
-                <div class="card-body">
-                    <h5 class="card-title">{{ crop.name }}</h5>
-                    <p class="card-text">
-                        <strong>Price:</strong> Rs. {{ crop.price }} <br>
-                        <strong>Location:</strong> {{ crop.location|default:"Unknown" }} <br>
-                        <strong>Seller:</strong> {{ crop.seller.email }} <br>
-                        <small class="text-muted">Uploaded: {{ crop.uploaded_at|date:"M d, Y H:i" }}</small>
-                    </p>
-                </div>
-            </div>
+      {% else %}
+        <a href="{% url 'crops:product_detail' crop.id %}">
+          <img src="{% static 'images/default-crop.png' %}" class="crop-img card-img-top" alt="No Image">
+        </a>
+      {% endif %}
+
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">{{ crop.name }}</h5>
+        <p class="text-muted small mb-2">{{ crop.description|truncatewords:15 }}</p>
+        <p class="fw-bold text-success">Rs. {{ crop.price }} / {{ crop.unit }}</p>
+
+        {% if crop.quantity_available %}
+          <p><strong>Quantity:</strong> {{ crop.quantity_available }}</p>
+        {% endif %}
+
+        {% if crop.location %}
+          <p><strong>Location:</strong> {{ crop.location }}</p>
+        {% endif %}
+
+        <div class="d-grid gap-2 mt-auto">
+          <a href="{% url 'cart' %}" class="btn btn-primary">Add to Cart</a>
+          <a href="{% url 'crops:product_detail' crop.id %}" class="btn btn-outline-success">Product Details</a>
         </div>
-        {% empty %}
-        <p>No crops available.</p>
-        {% endfor %}
+      </div>
+
+      <div class="card-footer text-muted small">
+        <i class="bi bi-person"></i> {{ crop.seller.username }}
+        <span class="float-end">{{ crop.uploaded_at|date:"M d, Y" }}</span>
+      </div>
     </div>
+  </div>
+{% empty %}
+  <p class="text-center text-muted mt-4">No crops available at the moment.</p>
+{% endfor %}
 </div>
+
     <footer class="bg-dark text-white py-4 mt-5">
         <div class="container">
             <div class="row">
@@ -186,10 +211,10 @@
                 <div class="col-md-4 mb-3">
                     <h5>Quick Links</h5>
                     <ul class="list-unstyled">
-                        <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
-                        <li><a href="{% url 'crops' %}" class="text-white">Crops</a></li>
+                        {% comment %} <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
+                        <li><a href="{% url 'crops:crop_list' %}" class="text-white">Crops</a></li>
                         <li><a href="{% url 'services' %}" class="text-white">Services</a></li>
-                        <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
+                        <li><a href="{% url 'account:login' %}" class="text-white">Login/Signup</a></li> {% endcomment %}
                     </ul>
                 </div>
                 <div class="col-md-4 mb-3">

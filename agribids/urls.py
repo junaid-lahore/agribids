@@ -6,7 +6,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),   # ✅ accounts app ke URLs
-    path('crops/', include('crops.urls')),
+    path('crops/', include(('crops.urls'),namespace='crops')),
 ]
 
 if settings.DEBUG:

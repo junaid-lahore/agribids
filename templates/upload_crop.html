@@ -52,7 +52,7 @@
                         <a class="nav-link" href="{% url 'home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'crops' %}">Crops</a>
+                        <a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'services' %}">Services</a>
@@ -94,75 +94,142 @@
                 <p class="text-muted">List your crops on Agribids marketplace and connect with buyers instantly.</p>
             </div>
 
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h2 class="mb-4">Upload Crop</h2>
 
-            <form method="POST" enctype="multipart/form-data" class="mb-4">
-                {% csrf_token %}
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="id_name" class="form-label">Product Name *</label>
-                        <input type="text" class="form-control" id="id_name" name="name" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="id_category" class="form-label">Category *</label>
-                        <select class="form-select" id="id_category" name="category" required>
-                            <option value="">Select Category</option>
-                            <option value="grains">Grains</option>
-                            <option value="vegetables">Vegetables</option>
-                            <option value="fruits">Fruits</option>
-                            <option value="dairy">Dairy</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div class="col-12">
-                        <label for="id_description" class="form-label">Description *</label>
-                        <textarea class="form-control" id="id_description" name="description" rows="3" required></textarea>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="id_original_price" class="form-label">Original Price (Rs.) *</label>
-                        <input type="number" class="form-control" id="id_original_price" name="original_price" step="0.01" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="id_discounted_price" class="form-label">Discounted Price (Rs.) *</label>
-                        <input type="number" class="form-control" id="id_discounted_price" name="discounted_price" step="0.01" required>
-                        <small class="text-muted">Set same as original price if no discount</small>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="id_unit" class="form-label">Unit *</label>
-                        <select class="form-select" id="id_unit" name="unit" required>
-                            <option value="">Select Unit</option>
-                            <option value="kg">Per Kg</option>
-                            <option value="dozen">Per Dozen</option>
-                            <option value="piece">Per Piece</option>
-                            <option value="liter">Per Liter</option>
-                        </select>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">Product Media (Images/Videos)</label>
-                        <div class="file-upload-area text-center border rounded p-4">
-                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
-                            <p class="mb-2">Drag and drop files here or click to browse</p>
-                            <small class="text-muted">Supports: JPG, PNG, MP4, WebM (Videos up to 50MB)</small>
-                            <input type="file" name="product_media" multiple accept="image/*,video/*" class="form-control mt-2">
-                        </div>
-                    </div>
-                </div>
-                {% csrf_token %}
-                {{ form.as_p }}
-                <form method="post" enctype="multipart/form-data">
-                <button type="submit" class="btn btn-success w-100 mt-4">
-                    Add Product
-                </button>
-            </form>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Product Name *</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Price (Rs.) *</label>
+            {{ form.price }}
+            {% for error in form.price.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Unit *</label>
+            {{ form.unit }}
+            {% for error in form.unit.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Quantity</label>
+            {{ form.quantity_available }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Main Thumbnail (optional)</label>
+            {{ form.crop_image }}
+            <small class="text-muted d-block">If left empty, first gallery image becomes thumbnail.</small>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Location</label>
+            {{ form.location }}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Gallery Images (up to {{ max_images }})</label>
+            <div class="file-upload-area text-center border rounded p-3">
+              <p class="mb-1">Drag & drop or click to choose images</p>
+              <small class="text-muted">Allowed: JPG, PNG, WEBP — max 5MB each</small>
+              <input id="id_images" type="file" name="images" accept="image/*" multiple class="form-control mt-2">
+              <div id="preview" class="d-flex flex-wrap gap-2 mt-3"></div>
+              <div id="preview-warning" class="text-danger small mt-2" style="display:none;"></div>
+            </div>
+          </div>
+
         </div>
+
+        <button type="submit" class="btn btn-success w-100 mt-4">Add Product</button>
+      </form>
+
     </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const input = document.getElementById('id_images');
+    const preview = document.getElementById('preview');
+    const warn = document.getElementById('preview-warning');
+    const MAX_IMAGES = {{ max_images|default:4 }};
+    const MAX_SIZE = {{ MAX_IMAGE_SIZE|default:5242880 }}; // fallback if not provided
+
+    function bytesToMB(n){ return (n/1024/1024).toFixed(2) }
+
+    input.addEventListener('change', function(){
+      preview.innerHTML = '';
+      warn.style.display = 'none';
+      const files = Array.from(this.files);
+
+      if(files.length > MAX_IMAGES){
+        warn.textContent = `You can upload up to ${MAX_IMAGES} images only.`;
+        warn.style.display = 'block';
+      }
+
+      files.slice(0, MAX_IMAGES).forEach(file => {
+        if(!file.type.startsWith('image/')){
+          const el = document.createElement('div');
+          el.className = 'border rounded p-2';
+          el.textContent = `${file.name} is not an image.`;
+          preview.appendChild(el);
+          return;
+        }
+        if(file.size > MAX_SIZE){
+          const el = document.createElement('div');
+          el.className = 'border rounded p-2';
+          el.textContent = `${file.name} is too large (${bytesToMB(file.size)} MB). Max ${bytesToMB(MAX_SIZE)} MB`;
+          preview.appendChild(el);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e){
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.style.width = '110px';
+          img.style.height = '110px';
+          img.style.objectFit = 'cover';
+          img.className = 'rounded border';
+          preview.appendChild(img);
+        }
+        reader.readAsDataURL(file);
+      });
+    });
+  })();
+</script>
+{% endblock %}
 
     <footer class="bg-dark text-white py-4 mt-5">
         <div class="container">

@@ -19,3 +19,19 @@ coverage/
 .env
 .env.*
 "@ > .gitignore
+*/settings.py
+# Django
+*.pyc
+__pycache__/
+db.sqlite3
+*/migrations/__pycache__/
+
+# Environment
+.env
+
+# IDE / Editor
+.vscode/
+*.code-workspace
+
+# Static files
+/staticfiles

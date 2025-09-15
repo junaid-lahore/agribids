@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0fff4;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .content-card {
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #198754;
+        }
+        .btn-success {
+            background-color: #198754;
+            border-color: #198754;
+        }
+        .btn-success:hover {
+            background-color: #157347;
+            border-color: #157347;
+        }
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+            border-color: #198754;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <h2 class="section-title text-center mb-5">Profile Settings</h2>
+    
+    {% if messages %}
+    <div class="alert-container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card content-card">
+                <div class="card-header bg-transparent">
+                    <h6 class="mb-0">Profile Information</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'update_profile' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="full_name" value="{{ request.user.profile.full_name|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Business Name</label>
+                            <input type="text" class="form-control" name="business_name" value="{{ request.user.profile.business_name|default:'' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bio</label>
+                            <textarea class="form-control" name="bio" rows="3">{{ request.user.profile.bio|default:'' }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" value="{{ request.user.email }}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" name="phone_number" value="{{ request.user.profile.phone_number|default:'' }}">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city" value="{{ request.user.profile.city|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Province</label>
+                                <select class="form-select" name="province">
+                                    <option value="">Select Province</option>
+                                    <option value="Punjab" {% if request.user.profile.province == 'Punjab' %}selected{% endif %}>Punjab</option>
+                                    <option value="Sindh" {% if request.user.profile.province == 'Sindh' %}selected{% endif %}>Sindh</option>
+                                    <option value="KPK" {% if request.user.profile.province == 'KPK' %}selected{% endif %}>Khyber Pakhtunkhwa</option>
+                                    <option value="Balochistan" {% if request.user.profile.province == 'Balochistan' %}selected{% endif %}>Balochistan</option>
+                                    <option value="Gilgit-Baltistan" {% if request.user.profile.province == 'Gilgit-Baltistan' %}selected{% endif %}>Gilgit-Baltistan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="3">{{ request.user.profile.address|default:'' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card content-card">
+                <div class="card-header bg-transparent">
+                    <h6 class="mb-0">Profile Picture</h6>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{% if request.user.profile.profile_picture %}{{ request.user.profile.profile_picture.url }}{% else %}{% static 'images/default-profile.png' %}{% endif %}" alt="Profile" class="profile-avatar mb-3">
+                    <form method="post" action="{% url 'update_profile_picture' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <input type="file" name="profile_picture" accept="image/*" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-outline-success">Change Picture</button>
+                    </form>
+                    <small class="text-muted">Recommended: Square image, at least 300x300px</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
