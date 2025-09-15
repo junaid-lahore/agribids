@@ -1,0 +1,5 @@
+<svg width="300" height="200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="200" fill="#e9ecef"/>
+  <text x="50%" y="50%" font-family="Arial" font-size="20" text-anchor="middle" fill="#6c757d">Product Image</text>
+  <path d="M150,70 L150,130 M120,100 L180,100" stroke="#6c757d" stroke-width="5"/>
+</svg>

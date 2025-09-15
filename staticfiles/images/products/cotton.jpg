@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f0f8ff" />
+  <g transform="translate(50, 30)">
+    <!-- Cotton plant -->
+    <g>
+      <!-- Stem -->
+      <path d="M150,250 C160,200 170,150 150,100" stroke="#5a7247" stroke-width="4" fill="none" />
+      <path d="M150,180 C130,160 110,170 100,150" stroke="#5a7247" stroke-width="3" fill="none" />
+      <path d="M150,150 C170,130 190,140 200,120" stroke="#5a7247" stroke-width="3" fill="none" />
+      <path d="M150,120 C130,100 120,90 110,70" stroke="#5a7247" stroke-width="3" fill="none" />
+      
+      <!-- Cotton bolls -->
+      <circle cx="100" cy="150" r="20" fill="#ffffff" stroke="#e0e0e0" stroke-width="2" />
+      <circle cx="200" cy="120" r="20" fill="#ffffff" stroke="#e0e0e0" stroke-width="2" />
+      <circle cx="110" cy="70" r="20" fill="#ffffff" stroke="#e0e0e0" stroke-width="2" />
+      <circle cx="150" cy="100" r="20" fill="#ffffff" stroke="#e0e0e0" stroke-width="2" />
+      
+      <!-- Cotton texture -->
+      <path d="M90,145 C95,140 105,140 110,145" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      <path d="M95,155 C100,150 110,150 115,155" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      
+      <path d="M190,115 C195,110 205,110 210,115" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      <path d="M195,125 C200,120 210,120 215,125" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      
+      <path d="M100,65 C105,60 115,60 120,65" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      <path d="M105,75 C110,70 120,70 125,75" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      
+      <path d="M140,95 C145,90 155,90 160,95" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      <path d="M145,105 C150,100 160,100 165,105" stroke="#e0e0e0" stroke-width="1" fill="none" />
+      
+      <!-- Leaves -->
+      <path d="M130,180 C110,170 100,180 90,170 C80,160 90,140 110,150 C120,155 125,165 130,180Z" fill="#7d9c5b" />
+      <path d="M170,150 C190,140 200,150 210,140 C220,130 210,110 190,120 C180,125 175,135 170,150Z" fill="#7d9c5b" />
+    </g>
+    
+    <!-- Label -->
+    <text x="150" y="270" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#654321">Fresh Cotton</text>
+  </g>
+</svg>

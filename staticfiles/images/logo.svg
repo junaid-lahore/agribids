@@ -1,0 +1,11 @@
+<svg width="200" height="50" xmlns="http://www.w3.org/2000/svg">
+  <!-- Green leaf shape -->
+  <path d="M40,10 C60,0 80,20 70,40 C50,50 30,30 40,10 Z" fill="#198754"/>
+  
+  <!-- Wheat stalk -->
+  <path d="M55,25 L55,45 M50,30 L60,30 M48,35 L62,35 M50,40 L60,40" stroke="#ffc107" stroke-width="2"/>
+  
+  <!-- Text -->
+  <text x="80" y="30" font-family="Arial" font-size="18" font-weight="bold" fill="#198754">AgriMarket</text>
+  <text x="80" y="45" font-family="Arial" font-size="12" fill="#6c757d">Pakistan</text>
+</svg>

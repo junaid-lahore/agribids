@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f5f5f5" />
+  
+  <!-- Background - Pakistani wheat field -->
+  <rect x="0" y="200" width="400" height="200" fill="#e8d28b" /> <!-- Wheat field color -->
+  <rect x="0" y="0" width="400" height="200" fill="#87ceeb" /> <!-- Sky -->
+  
+  <!-- Sun -->
+  <circle cx="50" cy="50" r="30" fill="#ffdb58" />
+  
+  <!-- Distant farm building -->
+  <rect x="300" y="150" width="80" height="50" fill="#cd7f32" />
+  <path d="M290,150 L390,150 L340,120 Z" fill="#8b4513" /> <!-- Roof -->
+  
+  <!-- Farmer figure -->
+  <g transform="translate(150, 150)">
+    <!-- Traditional Pakistani clothing -->
+    <rect x="-40" y="0" width="80" height="120" fill="#e6e6fa" /> <!-- Light colored Shalwar Kameez -->
+    <rect x="-40" y="0" width="80" height="40" fill="#d8bfd8" /> <!-- Upper part with different shade -->
+    
+    <!-- Head -->
+    <circle cx="0" cy="-50" r="30" fill="#cd853f" />
+    
+    <!-- Face features -->
+    <ellipse cx="-10" cy="-55" rx="3" ry="5" fill="#000000" /> <!-- Left eye -->
+    <ellipse cx="10" cy="-55" rx="3" ry="5" fill="#000000" /> <!-- Right eye -->
+    <path d="M-15,-45 Q0,-35 15,-45" fill="#000000" /> <!-- Smile -->
+    
+    <!-- Traditional Pakistani turban -->
+    <path d="M-25,-80 Q0,-100 25,-80 Q25,-65 0,-70 Q-25,-65 -25,-80 Z" fill="#ffffff" />
+    <path d="M-20,-75 Q0,-90 20,-75 Q20,-68 0,-72 Q-20,-68 -20,-75 Z" fill="#ffa500" /> <!-- Turban detail -->
+    
+    <!-- Mustache -->
+    <path d="M-15,-45 Q0,-50 15,-45" stroke="#000000" stroke-width="2" fill="none" />
+    
+    <!-- Arms -->
+    <path d="M-40,20 L-70,40 L-65,45 L-35,25" fill="#cd853f" /> <!-- Left arm -->
+    <path d="M40,20 L70,40 L65,45 L35,25" fill="#cd853f" /> <!-- Right arm -->
+    
+    <!-- Farming tool (sickle) -->
+    <path d="M-70,40 Q-90,30 -85,15" stroke="#8b4513" stroke-width="3" fill="none" />
+    <path d="M-85,15 Q-75,10 -65,15" stroke="#c0c0c0" stroke-width="2" fill="none" />
+  </g>
+  
+  <!-- Wheat field details -->
+  <g transform="translate(0, 250)">
+    <!-- Wheat stalks -->
+    <g fill="#d4b56a">
+      <line x1="20" y1="0" x2="20" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M20,0 C25,-5 30,-3 32,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M20,0 C15,-5 10,-3 8,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="60" y1="0" x2="60" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M60,0 C65,-5 70,-3 72,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M60,0 C55,-5 50,-3 48,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="100" y1="0" x2="100" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M100,0 C105,-5 110,-3 112,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M100,0 C95,-5 90,-3 88,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="140" y1="0" x2="140" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M140,0 C145,-5 150,-3 152,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M140,0 C135,-5 130,-3 128,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="180" y1="0" x2="180" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M180,0 C185,-5 190,-3 192,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M180,0 C175,-5 170,-3 168,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="220" y1="0" x2="220" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M220,0 C225,-5 230,-3 232,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M220,0 C215,-5 210,-3 208,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="260" y1="0" x2="260" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M260,0 C265,-5 270,-3 272,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M260,0 C255,-5 250,-3 248,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="300" y1="0" x2="300" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M300,0 C305,-5 310,-3 312,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M300,0 C295,-5 290,-3 288,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="340" y1="0" x2="340" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M340,0 C345,-5 350,-3 352,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M340,0 C335,-5 330,-3 328,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      
+      <line x1="380" y1="0" x2="380" y2="30" stroke="#d4b56a" stroke-width="2" />
+      <path d="M380,0 C385,-5 390,-3 392,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+      <path d="M380,0 C375,-5 370,-3 368,0" stroke="#e8d28b" stroke-width="1" fill="none" />
+    </g>
+  </g>
+  
+  <!-- Name label -->
+  <rect x="100" y="350" width="200" height="30" rx="5" fill="#d4b56a" />
+  <text x="200" y="372" font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" fill="#654321">Ahmed Khan</text>
+</svg>
