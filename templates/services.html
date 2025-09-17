@@ -76,6 +76,9 @@
                         <a class="nav-link active" aria-current="page" href="{% url 'services' %}">Services</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:agritourism_list' %}">Agritourism</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{% url 'cart' %}">
                             <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
                         </a>
@@ -186,6 +189,7 @@
                         <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
                         <li><a href="{% url 'crops:crops_list' %}" class="text-white">Crops</a></li>
                         <li><a href="{% url 'services' %}" class="text-white">Services</a></li>
+                        <li><a href="{% url 'crops:agritourism_list' %}" class="text-white">Agritourism</a></li>
                         <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
                     </ul>
                 </div>

@@ -90,6 +90,9 @@
                         <a class="nav-link" href="{% url 'services' %}">Services</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:agritourism_list' %}">Agritourism</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{% url 'crops:view_cart' %}">
                             <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
                         </a>
@@ -100,7 +103,7 @@
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account:login' %}">Login/Signup</a>
+                            <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
                         </li>
                     {% endif %}
                 </ul>

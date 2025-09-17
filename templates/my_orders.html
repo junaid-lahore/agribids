@@ -20,7 +20,26 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p>You have no orders yet.</p>
+      <p>You have no product orders yet.</p>
+    {% endif %}
+
+    <hr>
+
+    <h4>Agritourism Bookings</h4>
+    {% if agribookings %}
+      <ul class="list-group">
+        {% for b in agribookings %}
+          <li class="list-group-item mb-3">
+            <strong>Booking #{{ b.id }}</strong> — {{ b.created_at|date:"d M Y, H:i" }}<br>
+            Stay: {{ b.stay.title }}<br>
+            Status: <span class="badge bg-info text-dark">{{ b.status }}</span><br>
+            Contact: {{ b.buyer_name }} / {{ b.contact_number }}<br>
+            Address: {{ b.city }} - {{ b.address }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No agritourism bookings yet.</p>
     {% endif %}
   </div>
 </section>

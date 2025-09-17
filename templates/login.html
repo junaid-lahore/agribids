@@ -30,10 +30,13 @@
                         <a class="nav-link" href="{% url 'home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'crops' %}">Crops</a>
+                        <a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'services' %}">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:agritourism_list' %}">Agritourism</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'cart' %}">
@@ -63,7 +66,6 @@
                                 <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
                             </li>
                         {% endif %}
-                    </li>
                 </ul>
             </div>
         </div>
@@ -223,7 +225,7 @@
                     <h5>Quick Links</h5>
                     <ul class="list-unstyled">
                         <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
-                        <li><a href="{% url 'crops' %}" class="text-white">Crops</a></li>
+                        <li><a href="{% url 'crops:crops_list' %}" class="text-white">Crops</a></li>
                         <li><a href="{% url 'services' %}" class="text-white">Services</a></li>
                         <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
                     </ul>
