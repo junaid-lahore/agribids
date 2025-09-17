@@ -26,8 +26,9 @@ urlpatterns = [
     path('services/', views.services_list, name='services'),
     path("services/<int:pk>/", views.ServiceDetailView.as_view(), name="service_detail"),
     path("checkout/", views.checkout_view, name="checkout"),
-    path("order-success/<int:order_id>/", views.order_success, name="order_success"),
+    path('order-success/<int:order_id>/', views.order_success, name='order_success'),  # required version
     path("update-cart/", views.update_cart, name="update_cart"),
+    path('confirm-order/', views.confirm_order, name='confirm_order'),
     # User dashboard
     path("dashboard/",          DashboardView.as_view(),   name="dashboard"),
     path("dashboard/add/",      CropCreateView.as_view(),  name="add"),

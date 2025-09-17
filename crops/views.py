@@ -288,9 +288,14 @@ def cart_view(request):
 
     return render(request, "cart.html", {"cart": cart, "cart_total": cart_total})
 
-def order_success(request, order_id):
-    order = get_object_or_404(Order, id=order_id, user=request.user)
+def order_success(request, order_id=None):
+    if order_id:
+        order = get_object_or_404(Order, id=order_id, user=request.user)
+    else:
+        # fallback logic, ya redirect to my-orders
+        return redirect('crops:my_orders')
     return render(request, "order_success.html", {"order": order})
+
   
 @login_required
 def direct_order(request, crop_id):
@@ -477,9 +482,13 @@ def checkout_view(request):
                 request.session["cart"] = {}
                 messages.success(request, "Your order has been placed successfully!")
 
-                return redirect("order_success", order_id=order.id)
+                return redirect('crops:order_success', order_id=order.id)
 
         except Exception as e:
             messages.error(request, f"Error while placing order: {str(e)}")
 
     return render(request, "checkout.html", {"cart": cart})
+
+def confirm_order(request):
+    # logic yahan
+    return render(request, 'confirm_order.html')

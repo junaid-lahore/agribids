@@ -50,8 +50,12 @@
                         <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'cart' %}">
-                            <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
+                        <a class="nav-link" href="{% url 'crops:cart_view' %}">
+                            <i class="fas fa-shopping-cart"></i> 
+                            Cart 
+                            <span class="badge bg-danger cart-count">
+                                {{ request.session.cart|length|default:0 }}
+                            </span>
                         </a>
                     </li>
                     <!-- User profile dropdown will be inserted here by JavaScript -->
@@ -164,7 +168,7 @@
                         </div>
 
                         {% if cart %}
-                        <a href="{% url 'checkout' %}" class="btn btn-success w-100">Proceed to Checkout</a>
+                        <a href="{% url 'crops:checkout' %}" class="btn btn-success w-100">Proceed to Checkout</a>
                         {% else %}
                         <button class="btn btn-secondary w-100" disabled>Cart is Empty</button>
                         {% endif %}

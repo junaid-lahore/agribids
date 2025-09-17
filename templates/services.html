@@ -1,17 +1,21 @@
 {% load static %}
-<!DOCTYPE html>
+<!DOCTYPE:html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agribids - Services</title>
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <style>
+        body {
+            background: #f0fff4;
+            font-family: 'Montserrat', sans-serif;
+        }
         .service-card .card-img-top {
-            height: 200px;
+            height: 250px; /* Increased height for better visual */
             object-fit: cover;
             border-top-left-radius: 15px;
             border-top-right-radius: 15px;
@@ -20,10 +24,12 @@
             border: none;
             border-radius: 15px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            transition: 0.3s;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
         }
         .service-card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
         }
         .section-title {
             font-family: 'Playfair Display', serif;
@@ -34,6 +40,7 @@
             background-color: #198754;
             border-color: #198754;
             border-radius: 8px;
+            font-weight: 600;
         }
         .btn-success:hover {
             background-color: #157347;
@@ -43,6 +50,7 @@
             color: #198754;
             border-color: #198754;
             border-radius: 8px;
+            font-weight: 600;
         }
         .btn-outline-success:hover {
             background-color: #198754;
@@ -52,10 +60,41 @@
             font-family: 'Playfair Display', serif;
             font-weight: 900;
         }
+        /* Success Stories Section Styles */
+        .testimonial-card {
+            background-color: #ffffff;
+            border: none;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        .testimonial-card:hover {
+            transform: scale(1.02);
+        }
+        .testimonial-img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #198754;
+        }
+        .testimonial-author {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: #198754;
+            font-size: 1.25rem;
+        }
+        .testimonial-location {
+            color: #6c757d;
+        }
+        .quote-icon {
+            font-size: 2rem;
+            color: #198754;
+        }
     </style>
 </head>
 <body>
-    <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
         <div class="container">
             <a class="navbar-brand logo" href="{% url 'home' %}">
@@ -73,32 +112,19 @@
                         <a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="{% url 'services' %}">Services</a>
+                        <a class="nav-link active" aria-current="page" href="{% url 'crops:services' %}">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'cart' %}">
+                        <a class="nav-link" href="{% url 'crops:cart_view' %}">
                             <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
                         </a>
                     </li>
-                    <!-- User profile dropdown will be inserted here by JavaScript -->
-                    <li class="nav-item dropdown" id="user-nav-dropdown" style="display: none;">
-                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="" alt="Profile" class="rounded-circle" width="32" height="32" id="nav-profile-pic">
-                            <span class="ms-2" id="nav-username"></span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#" id="nav-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
-                        </ul>
-                    </li>
-                    <!-- Login link for non-authenticated users -->
                     {% if user.is_authenticated %}
-                        <li class="nav-item" id="dashboard-nav-item">
+                        <li class="nav-item">
                             <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
                         </li>
                     {% else %}
-                        <li class="nav-item" id="login-nav-item">
+                        <li class="nav-item">
                             <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
                         </li>
                     {% endif %}
@@ -106,11 +132,12 @@
             </div>
         </div>
     </nav>
+
     <section class="bg-light py-5">
         <div class="container">
             <div class="row">
                 <div class="col-12">
-                    <h1>Agricultural Services</h1>
+                    <h1 class="section-title">Agricultural Services</h1>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
@@ -122,56 +149,105 @@
         </div>
     </section>
 
-<section class="py-5 bg-white" id="services-section">
-    <div class="container">
-        <div class="row mb-5 text-center">
-            <div class="col-lg-8 mx-auto">
-                <h2 class="fw-bold mb-3">All Available Services</h2>
-                <p class="text-muted fs-5">
-                    Explore professional agricultural services designed to boost productivity and support farmers.
-                </p>
+    <section class="py-5" id="services-section">
+        <div class="container">
+            <div class="row mb-5 text-center">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="section-title">All Available Services</h2>
+                    <p class="text-muted fs-5">
+                        Explore professional agricultural services designed to boost productivity and support farmers.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for service in services %}
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card h-100 shadow border-0 service-card">
+                        <div class="position-relative">
+                            {% if service.image %}
+                                <img src="{{ service.image.url }}" 
+                                     class="card-img-top rounded-top" 
+                                     alt="{{ service.title }}">
+                            {% else %}
+                                <img src="{% static 'images/default-service.jpg' %}" 
+                                     class="card-img-top rounded-top" 
+                                     alt="Default Image">
+                            {% endif %}
+                            <span class="badge bg-success position-absolute top-0 end-0 m-2">
+                                Rs. {{ service.price }} {{ service.unit }}
+                            </span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold">{{ service.title }}</h5>
+                            <p class="card-text text-muted flex-grow-1">
+                                {{ service.description|truncatewords:25 }}
+                            </p>
+                            <p class="text-secondary fw-semibold mt-2 mb-0">
+                                <i class="fas fa-user-circle"></i> {{ service.provider }}
+                            </p>
+                        </div>
+                        <div class="card-footer bg-white border-0 text-center">
+                            <a href="#" class="btn btn-outline-success btn-sm px-4">Learn More</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center">
+                    <p class="text-muted">No services available at the moment.</p>
+                </div>
+                {% endfor %}
             </div>
         </div>
+    </section>
 
-<div class="row g-4">
-    {% for service in services %}
-    <div class="col-lg-4 col-md-6 col-sm-12">
-        <div class="card h-100 shadow border-0 service-card">
-            <div class="position-relative">
-                {% if service.image %}
-                    <img src="{{ service.image.url }}" 
-                         class="card-img-top rounded-top" 
-                         alt="{{ service.title }}">
-                {% else %}
-                    <img src="{% static 'img/default-service.jpg' %}" 
-                         class="card-img-top rounded-top" 
-                         alt="Default Image">
-                {% endif %}
-                <span class="badge bg-success position-absolute top-0 end-0 m-2">
-                    Rs. {{ service.price }} {{ service.unit }}
-                </span>
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row mb-5 text-center">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="section-title">Success Stories</h2>
+                    <p class="text-muted fs-5">
+                        Hear from our satisfied farmers who have benefited from the Agribids platform.
+                    </p>
+                </div>
             </div>
-            <div class="card-body d-flex flex-column">
-                <h5 class="card-title fw-bold">{{ service.title }}</h5>
-                <p class="card-text text-muted flex-grow-1">
-                    {{ service.description|truncatewords:25 }}
-                </p>
-                <p class="text-primary fw-semibold mt-2 mb-0">
-                    <i class="bi bi-person-fill"></i> {{ service.provider }}
-                </p>
-            </div>
-            <div class="card-footer bg-white border-0 text-center">
-                <a href="#" class="btn btn-outline-success btn-sm px-4">Learn More</a>
+            
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-4 col-md-6">
+                    <div class="testimonial-card text-center h-100">
+                        <img src="{% static 'images/abdul-rehman.jpg' %}" alt="Abdul Rehman" class="testimonial-img mb-4">
+                        <p class="testimonial-text mb-3">
+                            <i class="fas fa-quote-left quote-icon me-2"></i>Agribids helped me connect with buyers across Pakistan. My income has increased by 40% since joining.<i class="fas fa-quote-right quote-icon ms-2"></i>
+                        </p>
+                        <h5 class="testimonial-author mb-1">Abdul Rehman</h5>
+                        <p class="testimonial-location">Punjab, Multan</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="testimonial-card text-center h-100">
+                        <img src="{% static 'images/fatima-bibi.jpg' %}" alt="Fatima Bibi" class="testimonial-img mb-4">
+                        <p class="testimonial-text mb-3">
+                            <i class="fas fa-quote-left quote-icon me-2"></i>I can now sell my organic vegetables directly to customers who appreciate quality. The platform is easy to use even for someone not tech-savvy.<i class="fas fa-quote-right quote-icon ms-2"></i>
+                        </p>
+                        <h5 class="testimonial-author mb-1">Fatima Bibi</h5>
+                        <p class="testimonial-location">Sindh, Larkana</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="testimonial-card text-center h-100">
+                        <img src="{% static 'images/muhammad-ali.jpg' %}" alt="Muhammad Ali" class="testimonial-img mb-4">
+                        <p class="testimonial-text mb-3">
+                            <i class="fas fa-quote-left quote-icon me-2"></i>The agricultural services available through this platform have transformed my farming practices. My crop yield has improved significantly.<i class="fas fa-quote-right quote-icon ms-2"></i>
+                        </p>
+                        <h5 class="testimonial-author mb-1">Muhammad Ali</h5>
+                        <p class="testimonial-location">KPK, Peshawar</p>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-    {% empty %}
-    <div class="col-12 text-center">
-        <p class="text-muted">No services available at the moment.</p>
-    </div>
-    {% endfor %}
-</div>
-
+    </section>
 
     <footer class="bg-dark text-white py-4 mt-5">
         <div class="container">
@@ -183,27 +259,27 @@
                 <div class="col-md-4 mb-3">
                     <h5>Quick Links</h5>
                     <ul class="list-unstyled">
-                        <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
-                        <li><a href="{% url 'crops:crops_list' %}" class="text-white">Crops</a></li>
-                        <li><a href="{% url 'services' %}" class="text-white">Services</a></li>
-                        <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
+                        <li><a href="{% url 'home' %}" class="text-white text-decoration-none">Home</a></li>
+                        <li><a href="{% url 'crops:crops_list' %}" class="text-white text-decoration-none">Crops</a></li>
+                        <li><a href="{% url 'crops:services' %}" class="text-white text-decoration-none">Services</a></li>
+                        <li><a href="{% url 'login' %}" class="text-white text-decoration-none">Login/Signup</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4 mb-3">
                     <h5>Contact Us</h5>
-                    <address>
+                    <address class="text-white">
                         <i class="fas fa-map-marker-alt me-2"></i> Islamabad, Pakistan<br>
                         <i class="fas fa-phone me-2"></i> +92 300 1234567<br>
                         <i class="fas fa-envelope me-2"></i> info@agrimarket.pk
                     </address>
                 </div>
             </div>
-            <div class="text-center pt-3 border-top">
+            <div class="text-center pt-3 border-top border-secondary">
                 <p>&copy; 2023 Agribids. All rights reserved.</p>
             </div>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

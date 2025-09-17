@@ -36,8 +36,12 @@
                         <a class="nav-link" href="{% url 'services' %}">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'cart' %}">
-                            <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
+                        <a class="nav-link" href="{% url 'crops:cart_view' %}">
+                            <i class="fas fa-shopping-cart"></i> 
+                            Cart 
+                            <span class="badge bg-danger cart-count">
+                                {{ request.session.cart|length|default:0 }}
+                            </span>
                         </a>
                     </li>
                     <!-- User profile dropdown will be inserted here by JavaScript -->
@@ -162,48 +166,77 @@
                 
                 <!-- Order Summary -->
                 <div class="col-lg-4">
-                    <div class="card mb-4">
-                        <div class="card-header bg-success text-white">
-                            <h4 class="mb-0">Order Summary</h4>
-                        </div>
+                    <div class="card shadow-sm mb-4">
                         <div class="card-body">
+                            <h4 class="card-title mb-4">Order Summary</h4>
+
+                            <!-- Cart Items (dynamic or loop if needed) -->
                             <div id="checkout-items">
-                                <!-- Checkout items will be dynamically loaded here -->
+                                {% for item in cart.items %}
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>{{ item.name }} x {{ item.quantity }}</span>
+                                    <span>Rs. {{ item.total_price|floatformat:2 }}</span>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted">Your cart is empty.</p>
+                                {% endfor %}
                             </div>
-                            
+
                             <hr>
-                            
+
+                            <!-- Subtotal -->
                             <div class="d-flex justify-content-between mb-2">
                                 <span>Subtotal</span>
-                                <span id="checkout-subtotal">Rs. 0</span>
+                                <span id="cart-subtotal">Rs. {{ cart_total.subtotal|floatformat:2 }}</span>
                             </div>
+
+                            <!-- Shipping -->
                             <div class="d-flex justify-content-between mb-2">
                                 <span>Shipping</span>
-                                <span id="checkout-shipping">Rs. 0</span>
+                                <span id="cart-shipping">Rs. {{ cart_total.shipping|floatformat:2 }}</span>
                             </div>
-                            <div class="d-flex justify-content-between mb-2" id="discount-row" style="display: none !important;">
+
+                            <!-- Discount (if applicable) -->
+                            {% if cart_total.discount %}
+                            <div class="d-flex justify-content-between mb-2">
                                 <span>Discount</span>
-                                <span id="checkout-discount">Rs. 0</span>
+                                <span id="checkout-discount">Rs. {{ cart_total.discount|floatformat:2 }}</span>
                             </div>
+                            {% endif %}
+
+                            <!-- Total -->
                             <div class="d-flex justify-content-between mb-3">
-                                <span class="fw-bold">Total</span>
-                                <span class="fw-bold" id="checkout-total">Rs. 0</span>
+                                <strong>Total</strong>
+                                <strong id="cart-total">Rs. {{ cart_total.total|floatformat:2 }}</strong>
                             </div>
-                            
+
+                            <!-- Coupon Form -->
                             <div class="mb-3">
-                                <label for="couponCode" class="form-label">Coupon Code</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="couponCode" placeholder="Enter coupon code">
-                                    <button class="btn btn-outline-success" type="button" id="apply-coupon">Apply</button>
-                                </div>
-                                <div id="coupon-message" class="form-text"></div>
+                                <h5 class="mb-2">Have a Coupon?</h5>
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="coupon_code" placeholder="Enter coupon code">
+                                        <button class="btn btn-outline-success" type="submit">Apply</button>
+                                    </div>
+                                </form>
+                                {% if coupon_message %}
+                                <div class="form-text text-success mt-1">{{ coupon_message }}</div>
+                                {% endif %}
                             </div>
-                            
-                            <div class="d-grid">
-                                <button class="btn btn-primary btn-lg" id="complete-order-btn">
-                                    <i class="fas fa-check-circle me-2"></i>Complete Order
+
+                            <!-- Checkout Button -->
+                           {% if cart.items %}
+                            <form method="POST">
+                                {% csrf_token %}
+                                <!-- optional: include hidden fields if needed -->
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    Complete Order
                                 </button>
-                            </div>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-secondary btn-lg" disabled>Cart is Empty</button>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
