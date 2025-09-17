@@ -131,7 +131,6 @@ class ServiceImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.service.title}"
-<<<<<<< HEAD
     
 class ChatMessage(models.Model):
     crop = models.ForeignKey(Crop, on_delete=models.CASCADE, related_name="chat_messages")
@@ -142,7 +141,6 @@ class ChatMessage(models.Model):
 
     def __str__(self):
         return f"Message from {self.sender} to {self.receiver} - {self.timestamp}"
-=======
 
 # --- Agritourism Models ---
 class AgritourismFacility(models.Model):
@@ -260,4 +258,4 @@ def send_seller_booking_email(sender, instance, created, **kwargs):
         logger.info("Sent booking email to seller %s for booking %s", seller_email, instance.id)
     except Exception:
         logger.exception("Failed to send booking email for booking %s", instance.id)
->>>>>>> origin/ismaeel
+origin/ismaeel
