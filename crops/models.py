@@ -19,6 +19,15 @@ from django.conf import settings
 from django.db import models
 
 class Crop(models.Model):
+    UNIT_CHOICES = [
+        ('kg', 'Kilogram'),
+        ('g', 'Gram'),
+        ('ton', 'Ton'),
+        ('bag', 'Bag'),
+        ('dozen', 'Dozen'),
+        ('piece', 'Piece'),
+        ('liter', 'Liter'),
+    ]
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     quantity_available = models.IntegerField(default=0)
@@ -27,13 +36,18 @@ class Crop(models.Model):
     location = models.CharField(max_length=255, default="Unknown")
     delivery_charge = models.DecimalField(max_digits=7, decimal_places=2, default=0)
     is_active = models.BooleanField(default=True)
-    unit = models.CharField(max_length=50)
+    unit = models.CharField(max_length=50, choices=UNIT_CHOICES, default='kg')
     status = models.CharField(max_length=50, default='pending')
     uploaded_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="crops")
+    seller = models.ForeignKey(
+    settings.AUTH_USER_MODEL,
+    on_delete=models.CASCADE,
+    related_name="crops",
+    null=True,
+    blank=True
+)
     category = models.ForeignKey('Category', on_delete=models.SET_NULL, null=True, blank=True, related_name="crops")
-
     def __str__(self):
         return self.name
 
@@ -47,25 +61,34 @@ class CropImage(models.Model):
 
       
 class Order(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders")
+    full_name = models.CharField(max_length=200)
+    phone_number = models.CharField(max_length=20)
+    email = models.EmailField(blank=True, null=True)
+    province = models.CharField(max_length=100)
+    city = models.CharField(max_length=100)
+    address = models.TextField()
+    landmark = models.CharField(max_length=200)
+    payment_method = models.CharField(max_length=50, default="Cash on Delivery")
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    shipping = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    discount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    total = models.DecimalField(max_digits=10, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
-    delivery_address = models.TextField(blank=True, null=True)  # agar address lena ho
-    total_price = models.DecimalField(max_digits=10, decimal_places=2)
-    delivery_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    status = models.CharField(max_length=50, default='Pending')
 
     def __str__(self):
         return f"Order #{self.id} by {self.user.username}"
 
+
 class OrderItem(models.Model):
-    order = models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE)
-    crop = models.ForeignKey('Crop', on_delete=models.CASCADE)
-    quantity = models.PositiveIntegerField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)  # price per item
+    order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)
+    crop = models.ForeignKey(Crop, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
 
-    def __str__(self):
-        return f"{self.quantity} x {self.crop.name}"
-
+    def get_total_price(self):
+        return self.quantity * self.price
+    
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     full_name = models.CharField(max_length=255, blank=True)
@@ -108,3 +131,13 @@ class ServiceImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.service.title}"
+    
+class ChatMessage(models.Model):
+    crop = models.ForeignKey(Crop, on_delete=models.CASCADE, related_name="chat_messages")
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_messages")
+    receiver = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="received_messages")
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Message from {self.sender} to {self.receiver} - {self.timestamp}"

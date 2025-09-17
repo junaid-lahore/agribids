@@ -48,7 +48,13 @@
 
 <div class="container">
     <h2 class="mb-4 text-center">🌱 AgriBids Marketplace</h2>
-
+{% if messages %}
+<div class="alert alert-success">
+    {% for message in messages %}
+        {{ message }}
+    {% endfor %}
+</div>
+{% endif %}
 <div class="row g-4">
     {% for crop in crops %}
         <div class="col-lg-4 col-md-6 col-sm-12">
@@ -76,7 +82,9 @@
                     {% endif %}
 
                     <div class="d-grid gap-2 mt-auto">
-                        <a href="{% url 'cart' %}" class="btn btn-primary">Add to Cart</a>
+                        <a href="{% url 'crops:add_to_cart' crop.id %}" class="btn btn-primary">
+                            Add to Cart
+                        </a>
                         <a href="{% url 'crops:product_detail' crop.id %}" class="btn btn-outline-success">Order Now</a>
                     </div>
                 </div>

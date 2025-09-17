@@ -36,8 +36,12 @@
                         <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'cart' %}">
-                            <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
+                        <a class="nav-link" href="{% url 'crops:cart_view' %}">
+                            <i class="fas fa-shopping-cart"></i> 
+                            Cart 
+                            <span class="badge bg-danger cart-count">
+                                {{ request.session.cart|length|default:0 }}
+                            </span>
                         </a>
                     </li>
                     <!-- User profile dropdown will be inserted here by JavaScript -->

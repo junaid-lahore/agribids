@@ -26,7 +26,7 @@ class CropForm(forms.ModelForm):
             raise forms.ValidationError("Quantity must be zero or more.")
         return quantity
 
-    def clean_image(self):
+    def clean_crop_image(self):
         image = self.cleaned_data.get('image')
         if image:
             if image.size > 4*1024*1024:

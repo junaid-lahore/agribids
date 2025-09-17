@@ -8,8 +8,9 @@ from .forms import CustomAuthenticationForm
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth import get_user_model,login as auth_login, logout as auth_logout
-from crops.models import Crop
+from crops.models import Crop, ChatMessage
 import random
+from django.db.models import Count, Sum, F
 User = get_user_model()
 
 # Assuming you have a Product model. If not, remove the line below.
@@ -33,10 +34,27 @@ def checkout(request):
 
 # Dashboard Page
 def dashboard(request):
-    tab = request.GET.get('tab', None)  # tab ka value GET se le raha hai
-    products = Crop.objects.filter(seller=request.user)
-    print(products)
-    return render(request, "dashboard.html", {"tab": tab,'top_products':products})
+    tab = request.GET.get('tab', None)
+
+    # Seller ke products aur unka orders/revenue
+    top_products = (
+        Crop.objects.filter(seller=request.user)
+        .annotate(
+            orders_count=Count("orderitem", distinct=True),
+            revenue=Sum(F("orderitem__quantity") * F("orderitem__price"))
+        )
+    )
+
+    # User ke messages (sent or received)
+    user_messages = ChatMessage.objects.filter(
+        Q(sender=request.user) | Q(receiver=request.user)
+    ).order_by("-timestamp")
+
+    return render(request, "dashboard.html", {
+        "tab": tab,
+        "top_products": top_products,
+        "user_messages": user_messages  # rename to avoid conflict
+    })
 
 # Product Detail Page
 def product_detail(request):

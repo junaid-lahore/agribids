@@ -1,9 +1,22 @@
-<section class="py-5 text-center">
-    <div class="container">
-        <div class="card shadow-sm p-5">
-            <h2 class="text-success">🎉 Order Confirmed!</h2>
-            <p class="lead mt-3">Thank you for your purchase. Your order #{{ order.id }} has been placed successfully.</p>
-            <a href="{% url 'crops:cart_view' %}" class="btn btn-primary mt-4">🔙 Back to Cart</a>
-        </div>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="alert alert-success">
+        <h4 class="alert-heading">🎉 Order Placed Successfully!</h4>
+        <p>Thank you {{ order.full_name }}! Your order <strong>#{{ order.id }}</strong> has been placed.</p>
+        <hr>
+        <p><strong>Total Paid:</strong> Rs. {{ order.total }}</p>
+        <p><strong>Payment Method:</strong> {{ order.payment_method }}</p>
     </div>
-</section>
+
+    <h5>Order Items:</h5>
+    <ul>
+        {% for item in order.items.all %}
+            <li>{{ item.crop.name }} - {{ item.quantity }} × Rs. {{ item.price }} = Rs. {{ item.get_total_price }}</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'crops:crop_list' %}" class="btn btn-primary mt-3">Continue Shopping</a>
+</div>
+{% endblock %}

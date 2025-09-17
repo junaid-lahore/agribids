@@ -21,6 +21,8 @@ from django.contrib import messages
 from django.db import transaction
 from .models import Service
 from django.core.files.uploadedfile import UploadedFile
+from .models import Order, OrderItem
+from .models import Crop, ChatMessage
 
 MAX_IMAGES = 4
 MAX_IMAGE_SIZE = 5 * 1024 * 1024   # 5 MB
@@ -133,7 +135,6 @@ def add_crop(request):
 
 # ✅ Upload Crop View
 @login_required
-@transaction.atomic
 def upload_crop(request):
     """ Allow authenticated users (admin or normal) to upload crops with up to 4 images """
     if request.method == "POST":
@@ -159,12 +160,25 @@ def upload_crop(request):
                         continue
 
                     # Validate type
-                    if file.content_type not in ALLOWED_IMAGE_TYPES:
-                        messages.error(request, f"{file.name} is not a valid image type.")
-                        continue
+                    if file.content_type not in ALLOWED_IMAGE_TYPES:[
+                        # Images
+                        "image/jpeg",
+                        "image/png",
+                        "image/gif",
+                        "image/webp",
+
+                        # Videos
+                        "video/mp4",
+                        "video/avi",
+                        "video/mov",
+                        "video/mpeg",
+                        "video/webm",
+                    ]
+                messages.error(request, f"{file.name} is not a valid image type.")
+                continue
 
                     # Save image
-                    CropImage.objects.create(crop=crop, image=file)
+            CropImage.objects.create(crop=crop, image=file)
 
             messages.success(request, "✅ Crop uploaded successfully!")
             return redirect("crops:crops_list")  # apna crop list view ka naam lagana
@@ -182,42 +196,102 @@ def upload_crop(request):
 
 # Add to cart function
 def add_to_cart(request, crop_id):
-    crop = get_object_or_404(Crop, id=crop_id)
-    # Yahan aap cart logic likh sakte ho
-    return redirect('crops')
+    crop = Crop.objects.get(id=crop_id)
+    cart = request.session.get('cart', {})
+
+    if str(crop_id) in cart:
+        cart[str(crop_id)]['quantity'] += 1
+    else:
+        image_url = crop.crop_image.url if crop.crop_image else '/static/images/products/product-placeholder.svg'
+        cart[str(crop_id)] = {
+            'id': crop.id,
+            'name': crop.name,
+            'price': float(crop.price),
+            'quantity': 1,
+            'image_url': image_url
+        }
+
+    request.session['cart'] = cart
+    messages.success(request, f"{crop.name} added to cart!")
+
+    return redirect(request.META.get("HTTP_REFERER", "crops:crops_list"))
 
 def direct_order(request, crop_id):
     crop = get_object_or_404(Crop, id=crop_id)
     # order logic yahan
     return redirect('crops')
 
-def chat_with_seller(request, seller_id):
-    # chat logic yahan
-    return render(request, 'chat.html', {'seller_id': seller_id})
+def chat_with_seller(request, crop_id):
+    crop = get_object_or_404(Crop, id=crop_id)
+    seller = crop.seller
+
+    if request.method == "POST":
+        content = request.POST.get("content")
+        if content:
+            ChatMessage.objects.create(
+                crop=crop,
+                sender=request.user,
+                receiver=seller,
+                content=content
+            )
+        return redirect("crops:chat_with_seller", crop_id=crop.id)
+
+    messages = ChatMessage.objects.filter(crop=crop).order_by("timestamp")
+    return render(request, "chat.html", {"crop": crop, "seller": seller, "messages": messages})
 
 # Remove product from cart
 def remove_from_cart(request, crop_id):
-    cart = request.session.get("cart", {})
-    crop_id_str = str(crop_id)
-    if crop_id_str in cart:
-        del cart[crop_id_str]
-        request.session["cart"] = cart
+    cart = request.session.get('cart', {})
+    if str(crop_id) in cart:
+        del cart[str(crop_id)]
+        request.session['cart'] = cart
+        request.session.modified = True
     return redirect('crops:cart_view')
 
-# Show cart page
-def view_cart(request):
-    cart = request.session.get('cart', {})
-    delivery_charge = sum(item.get('delivery_charge', 0) for item in cart.values())
-    subtotal = sum(item['price'] * item['quantity'] for item in cart.values())
-    total = subtotal + delivery_charge
+def update_cart(request):
+    if request.method == "POST":
+        product_id = request.POST.get("product_id")
+        action = request.POST.get("action")
 
-    return render(request, 'crops:cart.html', {
-        'cart': cart,
-        'subtotal': subtotal,
-        'delivery_charge': delivery_charge,
-        'total': total
-    })
-    
+        cart = request.session.get("cart", {})
+
+        if product_id in cart:
+            if action == "increase":
+                cart[product_id]["quantity"] += 1
+            elif action == "decrease":
+                cart[product_id]["quantity"] -= 1
+                if cart[product_id]["quantity"] <= 0:
+                    del cart[product_id]
+
+        request.session["cart"] = cart
+        request.session.modified = True
+
+    return redirect("crops:cart_view")
+
+
+# Show cart page
+def cart_view(request):
+    cart = request.session.get("cart", {})
+    subtotal = sum(item["price"] * item["quantity"] for item in cart.values())
+    shipping = 100 if subtotal > 0 else 0
+    total = subtotal + shipping
+
+    cart_total = {
+        "subtotal": subtotal,
+        "shipping": shipping,
+        "total": total,
+    }
+
+    # har product ka subtotal add kar rahe hain
+    for item in cart.values():
+        item["subtotal"] = item["price"] * item["quantity"]
+
+    return render(request, "cart.html", {"cart": cart, "cart_total": cart_total})
+
+def order_success(request, order_id):
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+    return render(request, "order_success.html", {"order": order})
+  
 @login_required
 def direct_order(request, crop_id):
     crop = get_object_or_404(Crop, id=crop_id)
@@ -344,3 +418,68 @@ class ServiceDetailView(DetailView):
     model = Service
     template_name = "service_detail.html"
     context_object_name = "service"
+    
+def checkout_view(request):
+    cart = request.session.get("cart", {})  # session cart
+    if not cart:
+        messages.error(request, "Your cart is empty.")
+        return redirect("crops:crop_list")
+
+    if request.method == "POST":
+        full_name = request.POST.get("fullName")
+        phone_number = request.POST.get("phoneNumber")
+        email = request.POST.get("email")
+        province = request.POST.get("province")
+        city = request.POST.get("city")
+        address = request.POST.get("address")
+        landmark = request.POST.get("landmark")
+        payment_method = request.POST.get("paymentMethod", "Cash on Delivery")
+
+        # Calculate totals
+        subtotal = 0
+        for crop_id, item in cart.items():
+            crop = Crop.objects.get(id=crop_id)
+            subtotal += crop.price * item["quantity"]
+
+        shipping = 0  # static for now
+        discount = 0  # add later
+        total = subtotal + shipping - discount
+
+        try:
+            with transaction.atomic():
+                order = Order.objects.create(
+                    user=request.user,
+                    full_name=full_name,
+                    phone_number=phone_number,
+                    email=email,
+                    province=province,
+                    city=city,
+                    address=address,
+                    landmark=landmark,
+                    payment_method=payment_method,
+                    subtotal=subtotal,
+                    shipping=shipping,
+                    discount=discount,
+                    total=total,
+                )
+
+                # Add order items
+                for crop_id, item in cart.items():
+                    crop = Crop.objects.get(id=crop_id)
+                    OrderItem.objects.create(
+                        order=order,
+                        crop=crop,
+                        quantity=item["quantity"],
+                        price=crop.price,
+                    )
+
+                # Clear cart after order
+                request.session["cart"] = {}
+                messages.success(request, "Your order has been placed successfully!")
+
+                return redirect("order_success", order_id=order.id)
+
+        except Exception as e:
+            messages.error(request, f"Error while placing order: {str(e)}")
+
+    return render(request, "checkout.html", {"cart": cart})
