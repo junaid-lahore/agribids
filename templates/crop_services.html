@@ -99,7 +99,7 @@
                         </li>
                     {% else %}
                         <li class="nav-item" id="login-nav-item">
-                            <a class="nav-link" href="{% url 'account:login' %}">Login/Signup</a>
+                            <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -185,7 +185,7 @@
                         <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
                         <li><a href="{% url 'crops:crop_list' %}">Crops</a></li>
                         <li><a href="{% url 'services' %}">Services</a></li>
-                        <li><a href="{% url 'account:login' %}">Login/Signup</a></li>
+                        <li><a href="{% url 'login' %}">Login/Signup</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4 mb-3">

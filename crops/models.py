@@ -131,6 +131,7 @@ class ServiceImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.service.title}"
+<<<<<<< HEAD
     
 class ChatMessage(models.Model):
     crop = models.ForeignKey(Crop, on_delete=models.CASCADE, related_name="chat_messages")
@@ -141,3 +142,122 @@ class ChatMessage(models.Model):
 
     def __str__(self):
         return f"Message from {self.sender} to {self.receiver} - {self.timestamp}"
+=======
+
+# --- Agritourism Models ---
+class AgritourismFacility(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return self.name
+
+class AgritourismStay(models.Model):
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="agritourism_stays")
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    location = models.CharField(max_length=255)
+    capacity = models.PositiveIntegerField(default=1)
+    price_per_night = models.DecimalField(max_digits=10, decimal_places=2)
+    price_unit = models.CharField(max_length=50, default="per night per person")
+    main_image = models.ImageField(upload_to="agritourism/main/", null=True, blank=True)
+    facilities = models.ManyToManyField('AgritourismFacility', related_name='stays', blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.title
+
+class AgritourismMedia(models.Model):
+    stay = models.ForeignKey(AgritourismStay, on_delete=models.CASCADE, related_name="media")
+    file = models.FileField(upload_to="agritourism/media/")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Media for {self.stay.title}"
+
+class AgritourismReview(models.Model):
+    stay = models.ForeignKey(AgritourismStay, on_delete=models.CASCADE, related_name="reviews")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="agritourism_reviews")
+    rating = models.PositiveSmallIntegerField(choices=[(1, '1'), (2, '2'), (3, '3'), (4, '4'), (5, '5')], default=5)
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.stay.title} review by {self.user}"
+
+
+class AgritourismBooking(models.Model):
+    """Stores bookings made by customers for Agritourism stays."""
+    stay = models.ForeignKey(AgritourismStay, on_delete=models.CASCADE, related_name='bookings')
+    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='agritourism_bookings')
+    buyer_name = models.CharField(max_length=255)
+    city = models.CharField(max_length=100, blank=True)
+    address = models.TextField(blank=True)
+    contact_number = models.CharField(max_length=50)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=50, default='Pending')
+
+    def __str__(self):
+        return f"Booking #{self.id} for {self.stay.title} by {self.buyer_name}"
+
+
+class AgritourismMessage(models.Model):
+    """Simple message from customer to seller about a specific agritourism stay."""
+    stay = models.ForeignKey(AgritourismStay, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='sent_agritourism_messages')
+    sender_name = models.CharField(max_length=255)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    seller_read = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Msg #{self.id} for {self.stay.title} from {self.sender_name}"
+
+import logging
+from django.core.mail import send_mail
+
+logger = logging.getLogger(__name__)
+
+@receiver(post_save, sender=AgritourismBooking)
+def send_seller_booking_email(sender, instance, created, **kwargs):
+    """Send an email to the stay seller when a new AgritourismBooking is created."""
+    if not created:
+        return
+    try:
+        seller = instance.stay.seller
+        seller_email = getattr(seller, 'email', None)
+        if not seller_email:
+            logger.warning("Seller %s has no email. Skipping booking email for booking %s", seller, instance.id)
+            return
+
+        subject = f"New booking for your stay: {instance.stay.title}"
+        body_lines = [
+            f"Hello {getattr(seller, 'username', 'Seller')},",
+            "",
+            "You have a new booking for your Agritourism stay. Details below:",
+            f"Stay: {instance.stay.title}",
+            f"Booked by: {instance.buyer_name}",
+            f"Contact number: {instance.contact_number}",
+            f"City: {instance.city or 'N/A'}",
+            f"Address: {instance.address or 'N/A'}",
+            f"Booking ID: {instance.id}",
+            f"Booking time: {instance.created_at.strftime('%Y-%m-%d %H:%M:%S')}",
+            "",
+            "Please log in to your dashboard to view and manage this booking.",
+            "",
+            "Regards,",
+            getattr(settings, 'DEFAULT_FROM_EMAIL', '')
+        ]
+        message = "\n".join(body_lines)
+
+        from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', None) or getattr(settings, 'EMAIL_HOST_USER', None)
+        if not from_email:
+            logger.warning("Email from address not configured. Set DEFAULT_FROM_EMAIL or EMAIL_HOST_USER.")
+            return
+
+        send_mail(subject, message, from_email, [seller_email], fail_silently=False)
+        logger.info("Sent booking email to seller %s for booking %s", seller_email, instance.id)
+    except Exception:
+        logger.exception("Failed to send booking email for booking %s", instance.id)
+>>>>>>> origin/ismaeel

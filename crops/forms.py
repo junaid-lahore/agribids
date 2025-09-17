@@ -1,10 +1,10 @@
 from django import forms
-from .models import Crop, CropImage
+from .models import Crop, CropImage, AgritourismStay, AgritourismReview, AgritourismFacility
 
 class CropForm(forms.ModelForm):
     class Meta:
         model = Crop
-        fields = fields = ['name', 'category', 'description', 'price', 'unit', 'quantity_available', 'location', 'delivery_charge', 'crop_image']
+        fields = ['name', 'category', 'description', 'price', 'unit', 'quantity_available', 'location', 'delivery_charge', 'crop_image']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'category': forms.Select(attrs={'class': 'form-select'}),
@@ -32,8 +32,40 @@ class CropForm(forms.ModelForm):
             if image.size > 4*1024*1024:
                 raise forms.ValidationError("Image file too large ( > 4MB ).")
         return image
-    
+
 class CropImageForm(forms.ModelForm):
     class Meta:
         model = CropImage
         fields = ['image']
+
+class AgritourismStayForm(forms.ModelForm):
+    class Meta:
+        model = AgritourismStay
+        fields = ['title', 'description', 'location', 'capacity', 'price_per_night', 'price_unit', 'main_image', 'facilities']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'location': forms.TextInput(attrs={'class': 'form-control'}),
+            'capacity': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
+            'price_per_night': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'price_unit': forms.TextInput(attrs={'class': 'form-control'}),
+            'main_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'facilities': forms.CheckboxSelectMultiple(),
+        }
+
+class AgritourismReviewForm(forms.ModelForm):
+    class Meta:
+        model = AgritourismReview
+        fields = ['rating', 'comment']
+        widgets = {
+            'rating': forms.Select(choices=[(i, str(i)) for i in range(1, 6)], attrs={'class': 'form-select'}),
+            'comment': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+
+class AgritourismFacilityForm(forms.ModelForm):
+    class Meta:
+        model = AgritourismFacility
+        fields = ['name']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+        }

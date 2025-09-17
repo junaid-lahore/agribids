@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ stay.title }} - Agritourism</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    .gallery-img{height:260px;object-fit:cover}
+    .section-title{font-family:'Playfair Display',serif;font-weight:900;color:#198754}
+    .btn-success{background-color:#198754;border-color:#198754;border-radius:8px}
+    .btn-success:hover{background-color:#157347;border-color:#157347}
+
+    /* Uniform sample card styles */
+    .agr-card .card-img-top, .card .card-img-top { height: 220px; object-fit: cover; }
+    .agr-card { border-radius: 10px; overflow: hidden; }
+    .card.h-100 { display: flex; flex-direction: column; }
+    .card.h-100 .card-body { display:flex; flex-direction:column; flex:1 1 auto; }
+    .card.h-100 .card-body .mt-auto { margin-top: auto; }
+    .card.h-100 .card-body .card-title { min-height: 44px; }
+    @media (max-width: 768px) {
+      .agr-card .card-img-top { height: 160px; }
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}">Agribids</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'crops:services' %}">Services</a></li>
+        <li class="nav-item"><a class="nav-link active" href="{% url 'crops:agritourism_list' %}">Agritourism</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'crops:view_cart' %}"><i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span></a></li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login/Signup</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section class="bg-light py-4">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'crops:agritourism_list' %}">Agritourism</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ stay.title }}</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-7">
+        <div class="row g-3">
+          {% if stay.main_image %}
+            <div class="col-12"><img src="{{ stay.main_image.url }}" alt="{{ stay.title }}" class="img-fluid rounded gallery-img"></div>
+          {% endif %}
+          {% for m in stay.media.all %}
+            <div class="col-md-6">
+              {% if '.mp4' in m.file.url|lower or '.webm' in m.file.url|lower or '.ogg' in m.file.url|lower %}
+                <video class="w-100 rounded gallery-img" controls>
+                  <source src="{{ m.file.url }}" type="video/mp4">
+                </video>
+              {% else %}
+                <img src="{{ m.file.url }}" alt="media" class="img-fluid rounded gallery-img">
+              {% endif %}
+            </div>
+          {% empty %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-md-5">
+        <h1 class="mb-2">{{ stay.title }}</h1>
+        <div class="mb-3">
+          <span class="h4 text-success fw-bold">Rs. {{ stay.price_per_night }}</span>
+          <span class="text-muted ms-2">{{ stay.price_unit }}</span>
+        </div>
+        <p class="mb-3 text-muted"><i class="fa fa-location-dot me-2 text-success"></i>{{ stay.location }}</p>
+        <p class="mb-4">{{ stay.description }}</p>
+        <ul class="list-unstyled mb-4">
+          <li class="mb-2"><strong><i class="fa fa-users me-2 text-success"></i>Capacity:</strong> {{ stay.capacity }}</li>
+          <li class="mb-2"><strong><i class="fa fa-list-check me-2 text-success"></i>Facilities:</strong>
+            {% for f in stay.facilities.all %}
+              <span class="badge bg-success me-1 mb-1">{{ f.name }}</span>
+            {% empty %}
+              <span class="text-muted">No facilities listed</span>
+            {% endfor %}
+          </li>
+          <li class="mb-2"><strong><i class="fa fa-user-circle me-2 text-success"></i>Seller:</strong> {{ stay.seller.email }}</li>
+        </ul>
+        <div class="d-grid gap-2 d-md-block">
+          <a class="btn btn-success btn-lg me-2" href="{% url 'crops:agritourism_book' stay.id %}">Book Now</a>
+          <a class="btn btn-outline-secondary btn-lg" href="{% url 'crops:chat_with_seller' stay.seller.id %}"><i class="fas fa-envelope me-2"></i>Message</a>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="row" id="reviews">
+      <div class="col-md-6">
+        <h3 class="section-title mb-3">Reviews</h3>
+        {% for r in stay.reviews.all %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex align-items-center mb-2">
+              <strong class="me-2">{{ r.user.email }}</strong>
+              <span class="badge bg-success">{{ r.rating }} / 5</span>
+              <span class="ms-auto text-muted small">{{ r.created_at|date:"M d, Y" }}</span>
+            </div>
+            <p class="mb-0">{{ r.comment }}</p>
+          </div>
+        {% empty %}
+          <p class="text-muted">No reviews yet.</p>
+        {% endfor %}
+      </div>
+      <div class="col-md-6">
+        <h3 class="section-title mb-3">Write a review</h3>
+        {% if user.is_authenticated %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Rating</label>
+              {{ review_form.rating }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Comment</label>
+              {{ review_form.comment }}
+            </div>
+            <button type="submit" class="btn btn-success">Submit Review</button>
+          </form>
+        {% else %}
+          <p><a href="{% url 'login' %}">Login</a> to write a review.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if sample_cards %}
+  <hr class="my-4">
+  <div class="row">
+    <div class="col-12">
+      <h4 class="mb-3">Sample Agritourism Listings (Demo)</h4>
+      <div class="row g-3">
+        {% for card in sample_cards %}
+          <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+              <img src="{{ card.image_url }}" class="card-img-top" alt="{{ card.title }}">
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ card.title }}</h5>
+                <p class="mb-1 text-success fw-bold">Rs. {{ card.price_per_night }} <small class="text-muted">{{ card.price_unit }}</small></p>
+                <p class="text-muted small mb-2">{{ card.location }} • Sleeps {{ card.capacity }}</p>
+
+                <div class="mb-2">
+                  {% for f in card.facilities %}
+                    <span class="badge bg-success me-1">{{ f }}</span>
+                  {% endfor %}
+                </div>
+
+                <form method="post" action="{% url 'crops:agritourism_demo_submit' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="title" value="{{ card.title }}">
+                  <input type="hidden" name="price_per_night" value="{{ card.price_per_night }}">
+                  <input type="hidden" name="price_unit" value="{{ card.price_unit }}">
+                  <input type="hidden" name="location" value="{{ card.location }}">
+                  <input type="hidden" name="capacity" value="{{ card.capacity }}">
+
+                  <div class="d-grid gap-2 mt-auto">
+                    <button type="submit" class="btn btn-success">Book Now</button>
+                    <a href="{% url 'crops:chat_with_seller' 1 %}" class="btn btn-outline-success">Message</a>
+                  </div>
+                </form>
+
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</section>
+
+<footer class="bg-dark text-white py-4 mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <h5><i class="fas fa-leaf me-2"></i>Agribids</h5>
+        <p>Connecting farmers directly with consumers across Pakistan.</p>
+      </div>
+      <div class="col-md-4 mb-3">
+        <h5>Quick Links</h5>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
+          <li><a href="{% url 'crops:crops_list' %}" class="text-white">Crops</a></li>
+          <li><a href="{% url 'crops:services' %}" class="text-white">Services</a></li>
+          <li><a href="{% url 'crops:agritourism_list' %}" class="text-white">Agritourism</a></li>
+          <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4 mb-3">
+        <h5>Contact Us</h5>
+        <address>
+          <i class="fas fa-map-marker-alt me-2"></i> Islamabad, Pakistan<br>
+          <i class="fas fa-phone me-2"></i> +92 300 1234567<br>
+          <i class="fas fa-envelope me-2"></i> info@agrimarket.pk
+        </address>
+      </div>
+    </div>
+    <div class="text-center pt-3 border-top">
+      <p>&copy; 2023 Agribids. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

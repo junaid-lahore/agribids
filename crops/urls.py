@@ -25,10 +25,24 @@ urlpatterns = [
     path("chat/<int:crop_id>/", views.chat_with_seller, name="chat_with_seller"),
     path('services/', views.services_list, name='services'),
     path("services/<int:pk>/", views.ServiceDetailView.as_view(), name="service_detail"),
+<<<<<<< HEAD
     path("checkout/", views.checkout_view, name="checkout"),
     path('order-success/<int:order_id>/', views.order_success, name='order_success'),  # required version
     path("update-cart/", views.update_cart, name="update_cart"),
     path('confirm-order/', views.confirm_order, name='confirm_order'),
+=======
+
+    # Agritourism
+    path('agritourism/', views.agritourism_list, name='agritourism_list'),
+    path('agritourism/add/', views.add_agritourism, name='add_agritourism'),
+    # Demo submission endpoint for sample agritourism forms
+    path('agritourism/demo-submit/', views.demo_agritourism_submit, name='agritourism_demo_submit'),
+    path('agritourism/<int:pk>/', views.agritourism_detail, name='agritourism_detail'),
+    path('agritourism/<int:pk>/book/', views.agritourism_book, name='agritourism_book'),
+    path('agritourism/<int:pk>/message/', views.agritourism_message_create, name='agritourism_message'),
+    path('send-message/<str:conv_id>/', views.send_message, name='send_message'),
+
+>>>>>>> origin/ismaeel
     # User dashboard
     path("dashboard/",          DashboardView.as_view(),   name="dashboard"),
     path("dashboard/add/",      CropCreateView.as_view(),  name="add"),

@@ -174,12 +174,20 @@
                         <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
                     </li>
                     <li class="nav-item">
+<<<<<<< HEAD
                         <a class="nav-link" href="{% url 'crops:cart_view' %}">
                             <i class="fas fa-shopping-cart"></i> 
                             Cart 
                             <span class="badge bg-danger cart-count">
                                 {{ request.session.cart|length|default:0 }}
                             </span>
+=======
+                        <a class="nav-link" href="{% url 'crops:agritourism_list' %}">Agritourism</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cart' %}">
+                            <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
+>>>>>>> origin/ismaeel
                         </a>
                     </li>
                     <li class="nav-item">
@@ -532,9 +540,14 @@
                                         </div>
                                     </div>
                                 </div>
-                                    <a href="{% url 'crops:upload_crop' %}" class="btn btn-success">
-                                        <i class="fas fa-plus me-2"></i>Add Product
-                                    </a>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'crops:upload_crop' %}" class="btn btn-success">
+                                            <i class="fas fa-plus me-2"></i>Add Product
+                                        </a>
+                                        <a href="{% url 'crops:add_agritourism' %}" class="btn btn-outline-success">
+                                            <i class="fas fa-tractor me-2"></i>Add Agritourism
+                                        </a>
+                                    </div>
                                 </div>
                         {% endif %}
 
@@ -840,8 +853,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                        <a href="{% url 'crops:upload_crop' %}" class="btn btn-primary">Upload Your Crop</a>
+                    <form id="add-product-form" method="post" action="{% url 'crops:upload_crop' %}" enctype="multipart/form-data">
                         {% csrf_token %}
+                        <a href="{% url 'crops:upload_crop' %}" class="btn btn-primary mb-3">Upload Your Crop</a>
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Product Name *</label>
