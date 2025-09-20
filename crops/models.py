@@ -4,6 +4,8 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.utils import timezone
+from datetime import timedelta
 
 def get_absolute_url(self):
     return reverse("crops:detail", args=[self.pk])
@@ -32,25 +34,74 @@ class Crop(models.Model):
     description = models.TextField(blank=True)
     quantity_available = models.IntegerField(default=0)
     crop_image = models.ImageField(upload_to="crops/", null=True, blank=True)  # primary thumbnail
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(max_digits=10, decimal_places=2)  # Buy Now price
     location = models.CharField(max_length=255, default="Unknown")
     delivery_charge = models.DecimalField(max_digits=7, decimal_places=2, default=0)
     is_active = models.BooleanField(default=True)
     unit = models.CharField(max_length=50, choices=UNIT_CHOICES, default='kg')
-    status = models.CharField(max_length=50, default='pending')
+    category = models.ForeignKey('Category', on_delete=models.SET_NULL, null=True, blank=True, related_name="crops")
+    seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="crops",
+        null=True,
+        blank=True
+    )
     uploaded_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    seller = models.ForeignKey(
-    settings.AUTH_USER_MODEL,
-    on_delete=models.CASCADE,
-    related_name="crops",
-    null=True,
-    blank=True
-)
-    category = models.ForeignKey('Category', on_delete=models.SET_NULL, null=True, blank=True, related_name="crops")
+
+    # Location
+    address = models.CharField(max_length=255, default="Unknown Location")
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+
     def __str__(self):
         return self.name
 
+
+# --- Auction Model (sirf auction system ke liye) ---
+class Auction(models.Model):
+    crop = models.OneToOneField(Crop, on_delete=models.CASCADE, related_name="auction")
+    base_price = models.DecimalField(max_digits=12, decimal_places=2)
+    auction_start_time = models.DateTimeField(default=timezone.now)
+    auction_end_time = models.DateTimeField(default=timezone.now() + timedelta(days=1))
+    status = models.CharField(max_length=50, default='pending')
+
+    def is_active(self):
+        return self.auction_start_time <= timezone.now() <= self.auction_end_time
+
+    def current_bid(self):
+        latest_bid = self.bids.order_by("-amount").first()
+        return latest_bid.amount if latest_bid else self.base_price
+
+    def __str__(self):
+        return f"Auction for {self.crop.name}"
+
+
+# --- Bid Model (auction ke liye bids) ---
+class Bid(models.Model):
+    auction = models.ForeignKey("Auction", on_delete=models.CASCADE,related_name="bids", null=True, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f"{self.user} - {self.amount} on {self.auction.crop.name}"
+
+
+# --- Bidder Payment (advance payment track karne ke liye) ---
+class BidderPayment(models.Model):
+    bid = models.OneToOneField(Bid, on_delete=models.CASCADE, null=True, blank=True)  # 👈 abhi ke liye nullable
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)  # 👈 yahan default
+    created_at = models.DateTimeField(default=timezone.now)  # 👈 safe migration
+
+    def __str__(self):
+        if self.bid and self.bid.crop:
+            return f"Payment for {self.bid.crop.name} by {self.bid.user.username}"
+        return f"Payment (unlinked)"
+
+
+# --- Crop Images (multiple gallery images) ---
 class CropImage(models.Model):
     crop = models.ForeignKey(Crop, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="crops/gallery/")
@@ -258,4 +309,3 @@ def send_seller_booking_email(sender, instance, created, **kwargs):
         logger.info("Sent booking email to seller %s for booking %s", seller_email, instance.id)
     except Exception:
         logger.exception("Failed to send booking email for booking %s", instance.id)
-origin/ismaeel

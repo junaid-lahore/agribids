@@ -1,0 +1,58 @@
+/* Auction Cards Styling */
+.auction-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    background: #fff;
+}
+
+.auction-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Product Images Carousel */
+.auction-images {
+    display: flex;
+    overflow-x: auto;
+    padding: 10px;
+    gap: 8px;
+    background: #f8f9fa;
+}
+.auction-images img {
+    height: 120px;
+    width: 120px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    transition: transform 0.2s;
+}
+.auction-images img:hover {
+    transform: scale(1.05);
+    border-color: #28a745;
+}
+
+/* Prices */
+.price-box {
+    font-size: 0.9rem;
+}
+.price-box .base-price {
+    color: #6c757d;
+    text-decoration: line-through;
+}
+.price-box .current-price {
+    color: #28a745;
+    font-size: 1.1rem;
+}
+
+/* Timer */
+.auction-timer {
+    font-size: 0.9rem;
+    color: #dc3545;
+    background: #fff5f5;
+    padding: 6px 10px;
+    border-radius: 8px;
+    display: inline-block;
+}

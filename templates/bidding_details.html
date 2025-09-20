@@ -1,0 +1,353 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Auction - Agribids</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Agribids Colors & Fonts */
+        :root {
+            --primary-color: #198754;      /* Green */
+            --secondary-color: #f7b400;    /* Yellow */
+            --dark-color: #212529;         /* Dark Gray */
+            --light-gray-color: #f0fff4;   /* Agribids light background */
+            --gray-text: #6c757d;
+            --white-color: #ffffff;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            background-color: var(--light-gray-color);
+            color: var(--dark-color);
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 15px; /* Bootstrap's default padding */
+        }
+        .navbar {
+            background-color: var(--primary-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-logo h2 {
+            margin: 0;
+            color: var(--white-color);
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+        }
+        .nav-menu a {
+            color: var(--white-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .nav-menu a:hover {
+            color: var(--secondary-color);
+        }
+
+        /* Custom Styles for Bidding Section */
+        .bidding-box {
+            background: var(--white-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        .countdown {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: 'Merriweather', serif;
+        }
+        .bid-stat span {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .btn-place-bid {
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        .bid-history ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .bid-history li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        /* Map and Details Card */
+        .map-container iframe {
+            width: 100%;
+            height: 400px;
+            border: 0;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--dark-color);
+            color: var(--white-color);
+            padding: 40px 0 20px;
+            text-align: center;
+        }
+        .footer a {
+            color: var(--secondary-color);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
+        <div class="container">
+            <a class="navbar-brand logo" href="{% url 'home' %}">
+                Agribids
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="{% url 'crops:bidding_list' %}">Marketplace</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:cart_view' %}">
+                            <i class="fas fa-shopping-cart"></i> 
+                            Cart 
+                            <span class="badge bg-danger cart-count">
+                                {{ request.session.cart|length|default:0 }}
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown" id="user-nav-dropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="" alt="Profile" class="rounded-circle" width="32" height="32" id="nav-profile-pic">
+                            <span class="ms-2" id="nav-username"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="nav-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item" id="dashboard-nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item" id="login-nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row g-4 mb-5">
+        <!-- Crop Image -->
+        <div class="col-lg-7">
+            <div class="card h-100 shadow-lg border-0">
+                {% for img in crop_images %}
+                    <img src="{{ img.image.url }}" 
+                        class="img-fluid rounded mb-2" 
+                        alt="{{ auction.crop.name }}" 
+                        style="max-height: 400px; object-fit: cover;">
+                {% empty %}
+                    <img src="{% static 'images/products/product-placeholder.svg' %}" 
+                        class="card-img-top rounded-top" 
+                        alt="{{ auction.crop.name }}" 
+                        style="height: 100%; object-fit: cover;">
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Bidding Box -->
+        <div class="col-lg-5">
+            <div class="bidding-box-wrapper position-sticky" style="top: 80px;">
+                <div class="bidding-box">
+                    <h1 class="card-title fw-bold text-success mb-2">{{ auction.crop.name }}</h1>
+                    <p class="text-muted mb-4">Location: {{ auction.crop.address }}</p>
+
+                    <div id="countdown" class="countdown"></div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="bid-stat text-center">
+                            <p class="text-muted small">Current Bid</p>
+                            <span class="text-success">PKR {{ auction.current_price }}</span>
+                        </div>
+                        <div class="bid-stat text-center">
+                            <p class="text-muted small">Total Bids</p>
+                            <span>{{ total_bids }}</span>
+                        </div>
+                    </div>
+                    
+                    <form method="post" class="bid-form mb-4 p-4 border rounded shadow-sm bg-light">
+                    {% csrf_token %}
+                    <!-- 20% Advance Warning -->
+                    <p class="text-warning fw-bold mb-3">
+                        ⚠️ You need to pay 20% advance (PKR {{ current_bid|floatformat:2 }} × 0.2 ≈ PKR {{ advance_amount }}) before placing your bid.
+                    </p>
+                    <div class="form-group mb-3">
+                        <label for="amount" class="form-label fw-bold">Bid Amount (PKR)</label>
+                        <input type="number" name="amount" class="form-control form-control-lg" placeholder="Enter your bid" required>
+                    </div>
+
+                    <button type="button" id="pay-advance-btn" class="btn btn-success btn-lg w-100">
+                        💳 Pay 20% Advance & Place Bid
+                    </button>
+                </form>
+                    <div class="bid-history">
+                        <h4 class="section-title text-success">Recent Bids</h4>
+                        <ul class="list-group list-group-flush">
+                            {% for bid in bids %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span><i class="fa-solid fa-user me-2"></i> {{ bid.user.username }}</span>
+                                    <span class="fw-bold text-success">PKR {{ bid.amount }}</span>
+                                    <small class="text-muted">{{ bid.created_at|date:"d M Y, H:i" }}</small>
+                                </li>
+                            {% empty %}
+                                <li class="list-group-item text-center text-muted">No bids yet. Be the first!</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Crop Details & Location -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h3 class="section-title">Crop Details</h3>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fa-solid fa-seedling me-2 text-success"></i> <strong>Category:</strong> {{ auction.crop.category.name }}</li>
+                        <li class="mb-2"><i class="fa-solid fa-weight-hanging me-2 text-success"></i> <strong>Quantity:</strong> {{ auction.crop.quantity_available }} {{ auction.crop.unit }}</li>
+                        <li class="mb-2"><i class="fa-solid fa-calendar-alt me-2 text-success"></i> <strong>Auction Start:</strong> {{ auction.start_time|date:"d M Y, H:i" }}</li>
+                        <li class="mb-2"><i class="fa-solid fa-calendar-check me-2 text-success"></i> <strong>Auction End:</strong> {{ auction.end_time|date:"d M Y, H:i" }}</li>
+                        <li class="mb-2"><i class="fa-solid fa-circle-info me-2 text-success"></i> <strong>Status:</strong> {{ auction.status }}</li>
+                    </ul>
+                    <p class="text-muted">{{ auction.crop.description|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h3 class="section-title">Location</h3>
+                    <div class="map-container">
+                        {% if auction.crop.latitude and auction.crop.longitude %}
+                        <iframe 
+                            width="100%" 
+                            height="300" 
+                            style="border:0;" 
+                            loading="lazy" 
+                            allowfullscreen
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://www.google.com/maps?q={{ auction.crop.latitude }},{{ auction.crop.longitude }}&hl=es;z=15&output=embed">
+                        </iframe>
+                        {% else %}
+                        <p class="text-muted">Location not set by seller.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const endTime = new Date("{{ auction.end_time|date:'Y-m-d H:i:s' }}").getTime();
+    const countdownEl = document.getElementById("countdown");
+
+    const interval = setInterval(function () {
+        const now = new Date().getTime();
+        const distance = endTime - now;
+
+        if (distance < 0) {
+            clearInterval(interval);
+            countdownEl.innerHTML = "Auction Ended";
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        countdownEl.innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s left`;
+    }, 1000);
+
+    document.getElementById("pay-advance-btn").addEventListener("click", function() {
+    let advanceAmount = {{ advance_amount }}; // amount from Django context
+    let auctionId = {{ auction.id }};
+    
+    // 1️⃣ Trigger payment gateway (replace with EasyPaisa/JazzCash integration)
+    // For now, we mock payment success:
+    let paymentSuccess = confirm(`Pay PKR ${advanceAmount} as 20% advance? Click OK to simulate success.`);
+
+    if(paymentSuccess) {
+        // 2️⃣ Send POST request to server to save bid
+        fetch("{% url 'crops:bidding_details' auction.id %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}",
+            },
+            body: JSON.stringify({
+                amount: {{ current_bid|floatformat:2 }}
+            })
+        })
+        .then(response => {
+            if(response.ok){
+                alert("Payment successful & bid placed!");
+                location.reload(); // refresh page to show new bid
+            } else {
+                alert("Something went wrong!");
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+    <footer class="footer">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Agribids. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

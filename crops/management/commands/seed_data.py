@@ -1,28 +1,30 @@
 from django.core.management.base import BaseCommand
-from crops.models import Category, Crop
+from crops.models import Category, Crop, Auction, CropImage
 from django.contrib.auth import get_user_model
+from django.utils import timezone
+from datetime import timedelta
 
 User = get_user_model()
 
 class Command(BaseCommand):
-    help = "Seed initial categories and crops"
+    help = "Seed initial categories, crops and auctions"
 
     def handle(self, *args, **kwargs):
-        # ✅ Default seller banane ka safe tarika
+        # ✅ Default seller create / get
         seller, created = User.objects.get_or_create(email="default@agribids.com")
         if created:
-            seller.set_password("admin12345")  # password hash karega
+            seller.set_password("admin12345")
             seller.save()
             self.stdout.write(self.style.SUCCESS("✅ Default seller created"))
         else:
             self.stdout.write(self.style.WARNING("⚠️ Default seller already exists"))
 
-        categories = [
-            "Grains", "Vegetables", "Fruits", "Dairy", "Pulses"
-        ]
+        # ✅ Categories
+        categories = ["Grains", "Vegetables", "Fruits", "Dairy", "Pulses"]
         for cat in categories:
             Category.objects.get_or_create(name=cat)
 
+        # ✅ Crops list
         crops = [
             {"name": "Wheat", "description": "High quality wheat", "price": 2500, "unit": "kg", "category": "Grains"},
             {"name": "Rice", "description": "Premium Basmati rice", "price": 4000, "unit": "kg", "category": "Grains"},
@@ -43,10 +45,32 @@ class Command(BaseCommand):
                     "price": c["price"],
                     "unit": c["unit"],
                     "category": category_obj,
-                    "seller": seller,  # ✅ ab seller properly assign hoga
+                    "seller": seller,
+                    "is_active": True,
                 },
             )
+
             if created:
-                self.stdout.write(self.style.SUCCESS(f"✅ Added {c['name']}"))
+                self.stdout.write(self.style.SUCCESS(f"✅ Added crop: {c['name']}"))
+
+                # ✅ Create an empty CropImage record (no image yet, admin will upload later)
+                CropImage.objects.get_or_create(crop=crop_obj)
+                self.stdout.write(self.style.SUCCESS(f"🖼️ Placeholder image entry created for {c['name']}"))
+
             else:
-                self.stdout.write(self.style.WARNING(f"⚠️ {c['name']} already exists"))
+                self.stdout.write(self.style.WARNING(f"⚠️ Crop {c['name']} already exists"))
+
+            # ✅ Auction for each crop
+            auction, auction_created = Auction.objects.get_or_create(
+                crop=crop_obj,
+                defaults={
+                    "auction_start_time": timezone.now(),
+                    "auction_end_time": timezone.now() + timedelta(days=7),
+                    "base_price": c["price"],
+                    "status": "active",
+                },
+            )
+            if auction_created:
+                self.stdout.write(self.style.SUCCESS(f"🎯 Auction created for {c['name']}"))
+            else:
+                self.stdout.write(self.style.WARNING(f"⚠️ Auction for {c['name']} already exists"))

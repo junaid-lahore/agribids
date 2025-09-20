@@ -42,10 +42,9 @@
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav ms-auto">
         <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'crops:bidding_list' %}">Marketplace</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'crops:services' %}">Services</a></li>
         <li class="nav-item"><a class="nav-link active" href="{% url 'crops:agritourism_list' %}">Agritourism</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'crops:view_cart' %}"><i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span></a></li>
         {% if user.is_authenticated %}
           <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
         {% else %}
@@ -136,10 +135,10 @@
     </div>
 
     <div class="row g-4">
-      {% for stay in stays %}
+      {% comment %} {% for stay in stays %} {% endcomment %}
         <div class="col-lg-4 col-md-6 col-sm-12">
           <div class="card stay-card h-100 shadow-sm">
-            <a href="{% url 'crops:agritourism_detail' stay.id %}">
+            {% comment %} <a href="{% url 'crops:agritourism_detail' stay.id %}"> {% endcomment %}
               {% if stay.main_image %}
                 <img src="{{ stay.main_image.url }}" class="card-img-top" alt="{{ stay.title }}">
               {% else %}
@@ -158,8 +157,8 @@
                 {% endfor %}
               </ul>
               <div class="d-grid gap-2 mt-auto">
-                <a href="{% url 'crops:agritourism_book' stay.id %}" class="btn btn-success">Book Now</a>
-                <a href="{% url 'crops:chat_with_seller' stay.seller.id %}" class="btn btn-outline-success"><i class="fas fa-envelope me-1"></i>Message</a>
+                {% comment %} <a href="{% url 'crops:agritourism_book' stay.id %}" class="btn btn-success">Book Now</a>
+                <a href="{% url 'crops:chat_with_seller' stay.seller.id %}" class="btn btn-outline-success"><i class="fas fa-envelope me-1"></i>Message</a> {% endcomment %}
               </div>
             </div>
             <div class="card-footer text-muted small">
@@ -167,9 +166,9 @@
             </div>
           </div>
         </div>
-      {% empty %}
+      {% comment %} {% empty %} {% endcomment %}
         <div class="col-12 text-center text-muted"><p>No agritourism stays yet.</p></div>
-      {% endfor %}
+      {% comment %} {% endfor %} {% endcomment %}
     </div>
   </div>
 </section>
@@ -185,7 +184,7 @@
         <h5>Quick Links</h5>
         <ul class="list-unstyled">
           <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
-          <li><a href="{% url 'crops:crops_list' %}" class="text-white">Crops</a></li>
+          <li><a href="{% url 'crops:bidding_list' %}" class="text-white">Marketplace</a></li>
           <li><a href="{% url 'crops:services' %}" class="text-white">Services</a></li>
           <li><a href="{% url 'crops:agritourism_list' %}" class="text-white">Agritourism</a></li>
           <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>

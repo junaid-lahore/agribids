@@ -4,18 +4,337 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agribids - Home</title>
-    <!-- Google Fonts -->
+    <title>BidAgri - Home</title>
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome for icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        {% comment %} /* General Agribids Theme */
+        :root {
+            --primary-color: #198754;      /* Green */
+            --secondary-color: #f7b400;    /* Yellow */
+            --dark-color: #212529;         /* Dark Gray */
+            --light-gray-color: #f0fff4;   /* Agribids light background */
+            --white-color: #ffffff;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        body {
+            font-family: sans-serif;
+            font-size: 22.57px;
+            background-color: var(--light-gray-color);
+            color: var(--dark-color);
+        }
+        .container {
+            max-width: 1200px;
+
+        /* Top Bar Styling */
+        .top-bar {
+            background-color: #000000;
+            color: var(--white-color);
+            padding: 0.5rem 0;
+            font-size: 1rem;
+        }
+        .top-bar .btn-link, .top-bar .dropdown-toggle {
+            color: var(--white-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .top-bar .btn-link:hover, .top-bar .dropdown-toggle:hover {
+            color: var(--secondary-color);
+        }
+        .top-bar .dropdown-menu {
+            background-color: var(--dark-color);
+            border: none;
+        }
+        .top-bar .dropdown-item {
+            color: var(--white-color);
+        }
+        .top-bar .dropdown-item:hover {
+            background-color: #343a40;
+            color: var(--secondary-color);
+        }
+        /* Main Navbar Styling */
+        .navbar {
+            background-color: var(--primary-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .navbar-brand.logo {
+            font-weight: 800;
+            color: var(--white-color);
+        }
+        .nav-link {
+            color: white !important;
+            font-weight: 600;
+            transition: border-bottom 0.3s ease, color 0.3s ease;
+            font-size: 1rem;
+        }
+        .nav-link.active {
+            border-bottom: 2px solid white;
+        }
+        .nav-link:hover {
+            color: var(--secondary-color) !important;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        .search-form {
+            position: relative;
+        }
+        .search-form .form-control {
+            border-radius: 20px;
+            padding-left: 1rem;
+            font-size: 0.9rem;
+        }
+        .search-form .btn-search {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            background-color: transparent;
+            border: none;
+            color: white;
+            padding: 0 1rem;
+        }
+         {% endcomment %}
+        /* --- NEW HERO SECTION STYLING --- */
+        .hero-section {
+            display: flex;
+            min-height: 100vh;
+        }
+        @media (max-width: 768px) {
+            .hero-section {
+                flex-direction: column;
+            }
+        }
+        .hero-left,
+        .hero-right {
+            flex: 1;
+            height: 100%; /* dono ko full parent height do */
+        }
+
+        .hero-left, .hero-right {
+            flex: 1; /* Each section takes up half the width */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        /* LEFT SIDE (clean image with dark overlay) */
+        .hero-left {
+            background-image: url("{% static 'images/wheat.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            text-align: left;
+            padding-left: 5%;
+            padding-right: 10%;
+        }
+        .hero-left::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .hero-left * {
+            position: relative;
+            z-index: 2; /* Text above overlay */
+        }
+
+        /* RIGHT SIDE (same image + green gradient overlay) */
+        .hero-right {
+            background-image: linear-gradient(rgba(25, 135, 84, 0.6), rgba(25, 135, 84, 0.6)),
+                            url("{% static 'images/wheat.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+            padding-left: 5%;
+            padding-right: 10%;
+        }
+        .hero-left-content, .hero-right-content {
+            position: relative;
+            z-index: 2; /* Ensure content is on top of the overlay */
+            width: 100%;
+        }
+        .hero-left-content {
+            align-self: flex-start;
+            text-align: left;
+        }
+        .hero-right-content {
+            align-self: flex-start;
+            text-align: center;
+        }
+        .hero-left h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800;
+        }
+        .hero-left p {
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            font-weight: 600;
+        }
+        .btn-success {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 1rem 3rem;
+            font-size: 1.25rem;
+            border-radius: 8px;
+        }
+        .btn-success:hover {
+            background-color: #157347;
+            border-color: #157347;
+        }
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 2rem;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .icon-item:hover { transform: translateY(-5px); }
+        .icon-item img {
+            width: 80px; height: 80px; border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            object-fit: cover; border: 2px solid white;
+        }
+        .icon-item span { margin-top: 10px; font-weight: 500; font-size: 1.2rem;}
+        .btn-light {
+            color: var(--primary-color);
+            background-color: var(--white-color);
+            border: 2px solid var(--white-color);
+            border-radius: 8px;
+            padding: 0.75rem 2rem;
+            transition: background-color 0.3s;
+        }
+        .btn-light:hover { background-color: #f1f1f1; }
+        .hero-right p { font-weight: 400; }
+        .hero-right .btn-light { font-weight: 500; }
+        .hero-right h4 {
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            font-weight: 700;
+        }
+        .hero-right p {
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+        }
+
+        @media (max-width: 992px) {
+            .hero-section {
+                flex-direction: column;
+                height: auto;
+            }
+            .hero-left, .hero-right {
+                padding: 4rem 2rem;
+                height: 100vh;
+            }
+            .hero-left, .hero-left-content {
+                text-align: center;
+                align-self: center;
+            }
+        }
+        /* --- END OF NEW HERO SECTION STYLING --- */
+
+
+        /* Shared Sections Styling */
+        .how-it-works, .listings-section {
+            padding: 60px 0;
+            background-color: var(--light-gray-color);
+        }
+        .listings-section.bg-white {
+            background-color: var(--white-color) !important;
+        }
+        .section-header { text-align: center; margin-bottom: 40px; }
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+        }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+        .step-card {
+            background: var(--white-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+        }
+        .step-card:hover { transform: translateY(-5px); }
+        .step-icon { font-size: 3rem; margin-bottom: 15px; color: var(--primary-color); }
+        .step-card h3 { font-weight: 700; color: var(--dark-color); }
+        .property-card {
+            background: var(--white-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .property-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1); }
+        .property-image { height: 220px; position: relative; }
+        .property-image img { width: 100%; height: 100%; object-fit: cover; }
+        .countdown-timer, .auction-start-time {
+            position: absolute; bottom: 15px; left: 15px;
+            background: rgba(25, 135, 84, 0.9);
+            color: var(--white-color); padding: 8px 12px;
+            border-radius: 8px; font-size: 1rem; font-weight: 600;
+        }
+        .auction-start-time { background: rgba(247, 180, 0, 0.9); color: var(--dark-color); }
+        .property-details { padding: 20px; }
+        .property-details h3 { font-size: 1.3rem; font-weight: 700; }
+        .property-location { color: var(--gray-text); margin-bottom: 20px; }
+        .bidding-info { display: flex; justify-content: space-between; margin-bottom: 20px; text-align: center; }
+        .info-item { flex-basis: 48%; }
+        .info-item span { display: block; font-weight: 700; font-size: 1.4rem; color: var(--primary-color); }
+        .info-item p { margin: 0; color: var(--gray-text); }
+        .btn-bid, .btn-view {
+            display: block; width: 100%;
+            background-color: var(--primary-color); color: var(--white-color);
+            padding: 12px; border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 600; text-align: center;
+            text-decoration: none; cursor: pointer; transition: background-color 0.3s;
+        }
+        .btn-bid:hover, .btn-view:hover { background-color: #157347; }
+        .btn-view { background-color: var(--dark-color); }
+        .btn-view:hover { background-color: #343a40; }
+        .listings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: var(--dark-color);
+            color: var(--white-color);
+            padding: 40px 0 20px;
+            text-align: center;
+        }
+        .footer p { margin-bottom: 0; }
+    </style>
 </head>
 <body>
-    <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
         <div class="container">
             <a class="navbar-brand logo" href="{% url 'home' %}">
@@ -27,32 +346,23 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="{% url 'home' %}">Home</a>
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a>
+                        <a class="nav-link active" aria-current="page" href="{% url 'crops:bidding_list' %}">Marketplace</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
                     </li>
                     <li class="nav-item">
-<<<<<<< HEAD
                         <a class="nav-link" href="{% url 'crops:cart_view' %}">
                             <i class="fas fa-shopping-cart"></i> 
                             Cart 
                             <span class="badge bg-danger cart-count">
                                 {{ request.session.cart|length|default:0 }}
                             </span>
-=======
-                        <a class="nav-link" href="{% url 'crops:agritourism_list' %}">Agritourism</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'cart' %}">
-                            <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
->>>>>>> origin/ismaeel
                         </a>
                     </li>
-                    <!-- User profile dropdown will be inserted here by JavaScript -->
                     <li class="nav-item dropdown" id="user-nav-dropdown" style="display: none;">
                         <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img src="" alt="Profile" class="rounded-circle" width="32" height="32" id="nav-profile-pic">
@@ -64,171 +374,243 @@
                             <li><a class="dropdown-item" href="#" id="nav-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
                         </ul>
                     </li>
-                    <!-- Login link for non-authenticated users -->
-                        {% if user.is_authenticated %}
-                            <li class="nav-item" id="dashboard-nav-item">
-                                <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
-                            </li>
-                        {% else %}
-                            <li class="nav-item" id="login-nav-item">
-                                <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
-                            </li>
-                        {% endif %}
+                    {% if user.is_authenticated %}
+                        <li class="nav-item" id="dashboard-nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item" id="login-nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
+                        </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Banner -->
-    <section class="hero-section">
-        <div class="hero-overlay"></div>
-        <div class="container h-100">
-            <div class="row h-100 justify-content-center align-items-center text-center">
-                <div class="col-md-8 text-white">
-                    <h1 class="display-4 fw-bold">Fresh Farm Products Direct from Pakistani Farmers</h1>
-                    <p class="lead">Connect directly with local farmers, get the best prices, and support Pakistan's agricultural community.</p>
-                    <a href="crops.html" class="btn btn-success btn-lg fw-bold">Explore Products</a>
-                    <a href="services.html" class="btn btn-light btn-lg ms-2 fw-bold">Our Services</a>
+        <main>
+        <section class="hero-section">
+            <div class="hero-left">
+                <div class="hero-left-content">
+                    <p class="text-small">Empowering Farmers, <br>Simplifying Crop Trading.</p>
+                    <h1 class="display-3 fw-bold mb-4">BUY DIRECTLY<br>FROM THE FARMER</h1>
+                    <a href="#" class="btn btn-success btn-lg fw-bold">Join Us</a>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- Products Section -->
-    <section class="py-5">
-        <div class="container">
-            <div class="row mb-4">
-                <div class="col-md-8">
-                    <h2 class="section-title">Featured Crops</h2>
-                    <p class="text-muted">Quality agricultural products directly from Pakistani farmers</p>
-                </div>
-                <div class="col-md-4 text-end">
-                    <a href="crops.html" class="btn btn-outline-success">Show More</a>
-                </div>
-            </div>
-            <div class="row" id="products-container">
-                <!-- Products will be dynamically loaded here with event listeners for navigation -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Services Section -->
-    <section class="py-5 bg-light">
-        <div class="container">
-            <div class="row mb-4">
-                <div class="col-md-8">
-                    <h2 class="section-title">Agricultural Services</h2>
-                    <p class="text-muted">Professional services to help your farm thrive</p>
-                </div>
-                <div class="col-md-4 text-end">
-                    <a href="services.html" class="btn btn-outline-success">Show More</a>
-                </div>
-            </div>
-            <div class="row" id="services-container">
-                <!-- Services will be dynamically loaded here -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Success Stories Section -->
-    <section class="py-5">
-        <div class="container">
-            <h2 class="section-title text-center mb-5">Success Stories</h2>
-            <div class="row">
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <img src="https://img.freepik.com/free-photo/pakistani-farmer-traditional-clothing-wheat-field_1150-6206.jpg" alt="Farmer" class="rounded-circle mb-3" width="100">
-                            <h5>Abdul Rehman</h5>
-                            <p class="text-muted">Punjab, Multan</p>
-                            <p>"Agribids helped me connect with buyers across Pakistan. My income has increased by 40% since joining."</p>
+            <div class="hero-right">
+                <div class="hero-right-content">
+                    <h4 class="mb-4">Select a product to buy/sell</h4>
+                    <div class="icon-grid">
+                        <div class="icon-item">
+                            <img src="https://images.pexels.com/photos/10121735/pexels-photo-10121735.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Grains Icon">
+                            <span>Grains</span>
+                        </div>
+                        <div class="icon-item">
+                            <img src="{% static 'images/wheat.jpg' %}">
+                            <span>Nuts</span>
+                        </div>
+                        <div class="icon-item">
+                            <img src="https://images.pexels.com/photos/1020016/pexels-photo-1020016.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Fruits Icon">
+                            <span>Fruits</span>
+                        </div>
+                        <div class="icon-item">
+                            <img src="https://images.pexels.com/photos/1458641/pexels-photo-1458641.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Vegetables Icon">
+                            <span>Vegetables</span>
                         </div>
                     </div>
+                    <hr class="my-4 border-white">
+                    <p class="mb-3">Can't find the Product you are looking for?</p>
+                    <a href="#" class="btn btn-light btn-lg fw-bold">Talk to Us</a>
                 </div>
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <img src="https://img.freepik.com/free-photo/pakistani-woman-farmer-traditional-dress-rice-field_1150-6209.jpg" alt="Farmer" class="rounded-circle mb-3" width="100">
-                            <h5>Fatima Bibi</h5>
-                            <p class="text-muted">Sindh, Larkana</p>
-                            <p>"I can now sell my organic vegetables directly to customers who appreciate quality. The platform is easy to use even for someone not tech-savvy."</p>
-                        </div>
+            </div>
+        </section>
+
+        <section class="how-it-works">
+            <div class="container">
+                <div class="section-header">
+                    <h2>How It Works</h2>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-icon"><i class="fas fa-search"></i></div>
+                        <h3>1. Find an Auction</h3>
+                        <p>Browse our verified live and upcoming auctions for agricultural products.</p>
                     </div>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <img src="https://img.freepik.com/free-photo/elderly-pakistani-farmer-cotton-field_1150-6212.jpg" alt="Farmer" class="rounded-circle mb-3" width="100">
-                            <h5>Muhammad Ali</h5>
-                            <p class="text-muted">KPK, Peshawar</p>
-                            <p>"The agricultural services available through this platform have transformed my farming practices. My crop yield has improved significantly."</p>
-                        </div>
+                    <div class="step-card">
+                        <div class="step-icon"><i class="fas fa-user-check"></i></div>
+                        <h3>2. Get Verified</h3>
+                        <p>Complete a quick verification to start bidding on high-quality goods.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-icon"><i class="fas fa-money-check-alt"></i></div>
+                        <h3>3. Place Your Bid</h3>
+                        <p>Enter your bid and stay updated with real-time notifications.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-icon"><i class="fas fa-trophy"></i></div>
+                        <h3>4. Win & Purchase</h3>
+                        <p>The highest bidder wins the lot. It's that simple!</p>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+        
+        <section class="listings-section bg-white">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Currently Live Auctions</h2>
+                </div>
+                <div class="listings-grid">
+                    <div class="property-card">
+                        <div class="property-image">
+                            <img src="https://images.pexels.com/photos/10121735/pexels-photo-10121735.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Fresh Wheat">
+                            <div class="countdown-timer">Ends in: 2d 14h 22m</div>
+                        </div>
+                        <div class="property-details">
+                            <h3>Fresh Wheat Grains (Bulk)</h3>
+                            <p class="property-location">Okara, Punjab</p>
+                            <div class="bidding-info">
+                                <div class="info-item">
+                                    <span>PKR 8.2 Lakh</span>
+                                    <p>Current Bid</p>
+                                </div>
+                                <div class="info-item">
+                                    <span>32</span>
+                                    <p>Total Bids</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-bid">Place a Bid</a>
+                        </div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-image">
+                            <img src="https://images.pexels.com/photos/1458641/pexels-photo-1458641.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Organic Vegetables">
+                            <div class="countdown-timer">Ends in: 1d 8h 5m</div>
+                        </div>
+                        <div class="property-details">
+                            <h3>Organic Vegetable Lot</h3>
+                            <p class="property-location">Swat, KPK</p>
+                            <div class="bidding-info">
+                                <div class="info-item">
+                                    <span>PKR 6.8 Thousand</span>
+                                    <p>Current Bid</p>
+                                </div>
+                                <div class="info-item">
+                                    <span>18</span>
+                                    <p>Total Bids</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-bid">Place a Bid</a>
+                        </div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-image">
+                            <img src="https://images.pexels.com/photos/3165215/pexels-photo-3165215.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Tractor">
+                            <div class="countdown-timer">Ends in: 5d 2h 40m</div>
+                        </div>
+                        <div class="property-details">
+                            <h3>Used Tractor (Massey Ferguson)</h3>
+                            <p class="property-location">Hyderabad, Sindh</p>
+                            <div class="bidding-info">
+                                <div class="info-item">
+                                    <span>PKR 8.1 Lakh</span>
+                                    <p>Current Bid</p>
+                                </div>
+                                <div class="info-item">
+                                    <span>45</span>
+                                    <p>Total Bids</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-bid">Place a Bid</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    <!-- How to Join Section -->
-    <section class="py-5 bg-success text-white">
+        <section class="listings-section bg-light-gray">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Upcoming Auctions</h2>
+                </div>
+                <div class="listings-grid">
+                    <div class="property-card">
+                        <div class="property-image">
+                            <img src="https://images.pexels.com/photos/2082260/pexels-photo-2082260.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Upcoming Auction - Rice">
+                            <div class="auction-start-time">Starts: 10 Sep, 6:00 PM</div>
+                        </div>
+                        <div class="property-details">
+                            <h3>Basmati Rice (Bulk)</h3>
+                            <p class="property-location">Sialkot, Punjab</p>
+                            <div class="bidding-info">
+                                <div class="info-item" style="flex-basis: 100%;">
+                                    <span>PKR 12 Lakh</span>
+                                    <p>Starting Price</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-bid btn-view">View Details</a>
+                        </div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-image">
+                            <img src="https://images.pexels.com/photos/1569427/pexels-photo-1569427.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Upcoming Auction - Fertilizers">
+                            <div class="auction-start-time">Starts: 12 Sep, 12:00 PM</div>
+                        </div>
+                        <div class="property-details">
+                            <h3>Bulk Agricultural Fertilizers</h3>
+                            <p class="property-location">Faisalabad, Punjab</p>
+                            <div class="bidding-info">
+                                <div class="info-item" style="flex-basis: 100%;">
+                                    <span>PKR 25 Lakh</span>
+                                    <p>Starting Price</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-bid btn-view">View Details</a>
+                        </div>
+                    </div>
+                    <div class="property-card">
+                        <div class="property-image">
+                            <img src="https://images.pexels.com/photos/221540/pexels-photo-221540.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Upcoming Auction - Farm Land">
+                            <div class="auction-start-time">Starts: 15 Sep, 8:00 PM</div>
+                        </div>
+                        <div class="property-details">
+                            <h3>50-Acre Farm Land</h3>
+                            <p class="property-location">Sahiwal, Punjab</p>
+                            <div class="bidding-info">
+                                <div class="info-item" style="flex-basis: 100%;">
+                                    <span>PKR 7.5 Crore</span>
+                                    <p>Starting Price</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-bid btn-view">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="footer">
         <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <h2>How to Join Agribids</h2>
-                    <p class="lead">Becoming a part of our farming community is simple and beneficial</p>
-                    <ol class="fs-5">
-                        <li>Create an account on our platform</li>
-                        <li>Verify your identity as a farmer</li>
-                        <li>List your products or services</li>
-                        <li>Connect with buyers across Pakistan</li>
-                    </ol>
-                    <a href="{% url 'login' %}" class="btn btn-light btn-lg mt-3">Join Now</a>
-                </div>
-                <div class="col-md-6 text-center">
-                    <img src="https://img.freepik.com/free-vector/farmers-market-concept-illustration_114360-8886.jpg" alt="Join Us" class="img-fluid rounded" width="400">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-dark text-white py-4">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <h5><i class="fas fa-leaf me-2"></i>Agribids</h5>
-                    <p>Connecting farmers directly with consumers across Pakistan.</p>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <h5>Quick Links</h5>
-                    <ul class="list-unstyled">
-                        <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
-                        <li><a href="{% url 'crops' %}" class="text-white">Crops</a></li>
-                        <li><a href="{% url 'services' %}" class="text-white">Services</a></li>
-                        <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <h5>Contact Us</h5>
-                    <address>
-                        <i class="fas fa-map-marker-alt me-2"></i> Islamabad, Pakistan<br>
-                        <i class="fas fa-phone me-2"></i> +92 348 5202559<br>
-                        <i class="fas fa-envelope me-2"></i> info@agrimarket.pk
-                    </address>
-                </div>
-            </div>
-            <div class="text-center pt-3 border-top">
-                <p>&copy; 2023 Agribids. All rights reserved.</p>
-            </div>
+            <p>&copy; 2025 Agribids. All rights reserved.</p>
         </div>
     </footer>
 
-    <!-- Bootstrap 5 JS Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Custom JS -->
-    <script src="{% static 'js/data.js' %}"></script>
-    <script src="{% static 'js/main.js' %}"></script>
-    <script src="{% static 'js/dynamic-features.js' %}"></script>
-    <script src="{% static 'js/chat-system.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Function to handle highlighting of nav links
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            const currentPage = 'home'; // Since this is the home page, it's always active
+            navLinks.forEach(link => {
+                if (link.textContent.toLowerCase() === currentPage) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        });
+    </script>
 </body>
 </html>

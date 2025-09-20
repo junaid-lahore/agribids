@@ -1,0 +1,423 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Auctions - Agribids</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/auctions.css' %}">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+         {% comment %} /* Agribids Colors & Fonts */
+        :root {
+            --primary-color: #198754;      /* Green */
+            --secondary-color: #f7b400;    /* Yellow */
+            --dark-color: #212529;         /* Dark Gray */
+            --light-gray-color: #f0fff4;   /* Agribids light background */
+            --gray-text: #6c757d;
+            --white-color: #ffffff;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            background-color: var(--light-gray-color);
+            color: var(--dark-color);
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 20px;
+        } {% endcomment %}
+
+        /* --- NEW NAVBAR STYLES --- */
+        .navbar {
+            background-color: transparent;
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .navbar.navbar-scrolled {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .navbar-brand.logo {
+            font-weight: 800;
+            color: var(--white-color);
+            display: flex;
+            align-items: center;
+        }
+        .nav-link {
+            color: white !important;
+            font-weight: 600;
+            transition: border-bottom 0.3s ease, color 0.3s ease;
+            font-size: 1rem;
+        }
+        .nav-link.active {
+            border-bottom: 2px solid var(--secondary-color);
+            color: var(--secondary-color) !important;
+        }
+        .nav-link:hover {
+            color: var(--secondary-color) !important;
+        }
+        .search-form {
+            position: relative;
+        }
+        .search-form .form-control {
+            border-radius: 20px;
+            padding-left: 1rem;
+            font-size: 0.9rem;
+            border: none;
+        }
+        .search-form .btn-search {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            background-color: transparent;
+            border: none;
+            color: white;
+            padding: 0 1rem;
+        }
+        /* --- END OF NEW NAVBAR STYLES --- */
+        
+        /* Hero Section */
+        .hero {
+            padding-top: 200px;
+            padding-bottom: 140px;
+            position: relative;
+            background-image: url("{% static 'images/liveagri.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            color: var(Green);
+            text-align: center;
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(18, 118, 71, 0.53);
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        .hero h1 { 
+            font-size: 3rem; 
+            margin-bottom: 10px; 
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+        }
+        .hero p { font-size: 1.2rem; }
+
+        /* How it works section */
+        .how-it-works {
+            padding: 60px 0;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+        }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+        .step-card {
+            background: var(--white-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+        }
+        .step-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+        .step-card h3 {
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+
+        /* Listings Section */
+        .listings-section {
+            padding: 60px 0;
+        }
+        .listings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        .property-card {
+            background: var(--white-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .property-image {
+            height: 220px;
+            position: relative;
+        }
+        .property-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .countdown-timer, .auction-start-time {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(25, 135, 84, 0.9);
+            color: var(--white-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .auction-start-time {
+            background: rgba(247, 180, 0, 0.9);
+            color: var(--dark-color);
+        }
+        .property-details {
+            padding: 20px;
+        }
+        .property-details h3 {
+            margin-top: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .property-location {
+            color: var(--gray-text);
+            margin-bottom: 20px;
+        }
+        .bidding-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .info-item {
+            flex-basis: 48%;
+        }
+        .info-item span {
+            display: block;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--primary-color);
+        }
+        .info-item p {
+            margin: 0;
+            color: var(--gray-text);
+        }
+        .btn-bid, .btn-view {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn-bid:hover, .btn-view:hover {
+            background-color: #157347;
+        }
+        .btn-view {
+            background-color: var(--dark-color);
+        }
+        .btn-view:hover {
+            background-color: #343a40;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: var(--dark-color);
+            color: var(--white-color);
+            padding: 40px 0 20px;
+            text-align: center;
+        }
+        .footer p { margin-bottom: 0; }
+        .footer a { color: var(--secondary-color); text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .listings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            .nav-container {
+                justify-content: center;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top">
+        <div class="container">
+            <a class="navbar-brand logo" href="{% url 'home' %}">
+                Agribids
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="{% url 'crops:bidding_list' %}">Marketplace</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:services' %}">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'crops:cart_view' %}">
+                            <i class="fas fa-shopping-cart"></i> 
+                            Cart 
+                            <span class="badge bg-danger cart-count">
+                                {{ request.session.cart|length|default:0 }}
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown" id="user-nav-dropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="" alt="Profile" class="rounded-circle" width="32" height="32" id="nav-profile-pic">
+                            <span class="ms-2" id="nav-username"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="nav-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item" id="dashboard-nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item" id="login-nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login/Signup</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <h1>Live Agricultural Auctions</h1>
+            <p>Your gateway to exclusive deals on crops and farm equipment.</p>
+        </div>
+    </section>
+
+ {% block content %}
+<div class="container py-5">
+    <!-- Page Heading -->
+    <div class="text-center mb-5">
+        <h2 class="fw-bold display-6 text-success">🌾 Marketplace Live Auctions</h2>
+        <p class="text-muted">Bid on fresh crops and secure the best deals before time runs out ⏳</p>
+    </div>
+
+    <!-- Auction Cards Grid -->
+    <div class="row g-4">
+        {% for auction in auctions %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card auction-card h-100">
+                <!-- Product Images -->
+                {% if auction.crop.images.all %}
+                <div class="auction-images">
+                    {% for img in auction.crop.images.all %}
+                    <img src="{{ img.image.url }}" class="img-fluid" alt="{{ auction.crop.name }}">
+                    {% endfor %}
+                </div>
+                {% else %}
+                <img src="{% static 'images/products/product-placeholder.svg' %}" 
+                     class="card-img-top" alt="{{ auction.crop.name }}">
+                {% endif %}
+
+                <!-- Card Body -->
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-truncate">{{ auction.crop.name }}</h5>
+
+                    <ul class="list-unstyled small text-muted mb-3">
+                        <li><i class="bi bi-person-circle"></i> Seller: {{ auction.crop.seller.email }}</li>
+                        <li><i class="bi bi-tags"></i> Category: {{ auction.crop.category.name }}</li>
+                    </ul>
+
+                    <div class="price-box mb-3">
+                        <span class="base-price">Base: Rs. {{ auction.base_price }}</span><br>
+                        <span class="current-price fw-bold">Current: Rs. {{ auction.current_bid }}</span>
+                    </div>
+
+                    <div class="auction-timer mb-3">
+                        <i class="bi bi-clock"></i> Ends: 
+                        <span class="fw-semibold">{{ auction.auction_end_time }}</span>
+                    </div>
+
+                    <div class="mt-auto">
+                        <a href="{% url 'crops:bidding_details' auction.id %}" 
+                           class="btn btn-success w-100">View & Bid</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-danger">⚠️ No active auctions yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Agribids. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/auctions.js' %}"></script>
+</body>
+</html>

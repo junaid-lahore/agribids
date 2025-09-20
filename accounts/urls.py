@@ -3,7 +3,7 @@ from django.urls import path
 from . import views
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import LogoutView
-from .views import signup_view, verify_otp_view
+
 
 urlpatterns = [
      path('', views.home, name='home'),
@@ -16,7 +16,6 @@ urlpatterns = [
     path("signup/", views.signup_view, name="signup"),
     path("login/", views.user_login, name="login"),
     path("logout/", views.logout_view, name="logout"),
-    path("verify-otp/", verify_otp_view, name="verify_otp"),
 ]
    
 [ # Password Reset URLs

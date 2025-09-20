@@ -24,6 +24,9 @@ from .models import Service, AgritourismStay, AgritourismMedia, AgritourismBooki
 from django.core.files.uploadedfile import UploadedFile
 from .models import Order, OrderItem
 from .models import Crop, ChatMessage
+from .models import Crop, Bid, BidderPayment
+from .models import Auction
+from django.db.models import Q
 
 MAX_IMAGES = 4
 MAX_IMAGE_SIZE = 5 * 1024 * 1024   # 5 MB
@@ -484,7 +487,7 @@ class ServiceDetailView(DetailView):
     model = Service
     template_name = "service_detail.html"
     context_object_name = "service"
-<<<<<<< HEAD
+
     
 def checkout_view(request):
     cart = request.session.get("cart", {})  # session cart
@@ -554,7 +557,7 @@ def checkout_view(request):
 def confirm_order(request):
     # logic yahan
     return render(request, 'confirm_order.html')
-=======
+
 
 # --- Agritourism ---
 @login_required
@@ -614,7 +617,7 @@ def agritourism_list(request):
             'facilities': sample_facilities[idx],
         })
 
-    return render(request, 'agritourism_list.html', {'stays': stays, 'sample_cards': sample_cards})
+    return render(request, 'agritourism_list.html', {'stays': stays})
 
 
 def demo_agritourism_submit(request):
@@ -770,4 +773,91 @@ def agritourism_detail(request, pk):
         'review_form': review_form,
         'sample_cards': sample_cards,
     })
->>>>>>> origin/ismaeel
+
+def bidding_list(request):
+    auctions = Auction.objects.all().select_related("crop")  # sab dikhayega
+    return render(request, "bidding_list.html", {"auctions": auctions})
+
+def crop_detail(request, crop_id):
+    crop = get_object_or_404(Crop, id=crop_id)
+    bids = crop.bids.order_by("-amount")[:10]
+
+    return render(request, "crop_detail.html", {
+        "crop": crop,
+        "bids": bids,
+    })
+
+@login_required
+def bidding_details(request, auction_id):
+    # Fetch auction & crop
+    auction = get_object_or_404(Auction, id=auction_id)
+    crop = auction.crop
+
+    # Fetch related bids
+    bids = Bid.objects.filter(auction=auction).order_by('-created_at')
+    current_bid = bids.first().amount if bids.exists() else auction.base_price
+    total_bids = bids.count()
+
+    advance_amount = round(float(current_bid) * 0.2, 2)
+
+    if request.method == "POST":
+        # Check if request is JSON (from JS/fetch)
+        if request.content_type == "application/json":
+            import json
+            data = json.loads(request.body)
+            amount = data.get("amount")
+        else:
+            # Normal HTML form
+            amount = request.POST.get("amount")
+
+        # Convert amount to float
+        try:
+            amount = float(amount)
+        except (ValueError, TypeError):
+            messages.error(request, "Invalid amount entered.")
+            if request.content_type == "application/json":
+                from django.http import JsonResponse
+                return JsonResponse({"status": "error", "message": "Invalid amount"})
+            return redirect("crops:bidding_details", auction_id=auction.id)
+
+        # --- Bid validations ---
+        if timezone.now() > auction.auction_end_time:
+            messages.error(request, "Auction has ended for this crop.")
+            return redirect("crops:bidding_details", auction_id=auction.id)
+
+        min_required = current_bid + 1000
+        if amount < min_required:
+            messages.error(request, f"Your bid must be at least PKR {min_required}.")
+            return redirect("crops:bidding_details", auction_id=auction.id)
+
+        # --- Payment logic placeholder ---
+        # Replace with actual EasyPaisa / JazzCash integration
+        payment_successful = True
+
+        if payment_successful:
+            # Save bid after successful payment
+            Bid.objects.create(
+                auction=auction,
+                user=request.user,
+                amount=amount
+            )
+            # Optional: update auction status
+            auction.status = "active"
+            auction.save()
+            messages.success(request, f"Bid placed successfully! 20% advance of PKR {advance_amount} paid.")
+        else:
+            messages.error(request, "Payment failed. Your bid was not placed.")
+
+        return redirect("crops:bidding_details", auction_id=auction.id)
+    crop_images = crop.images.all()
+    # --- Render page ---
+    context = {
+        "auction": auction,
+        "crop": crop,
+        "crop_images": crop_images,
+        "bids": bids,
+        "current_bid": current_bid,
+        "total_bids": total_bids,
+        "advance_amount": advance_amount,
+    }
+    return render(request, "bidding_details.html", context)

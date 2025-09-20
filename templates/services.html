@@ -109,21 +109,17 @@
                         <a class="nav-link" href="{% url 'home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'crops:crops_list' %}">Crops</a>
+                        <a class="nav-link" href="{% url 'crops:bidding_list' %}">Marketplace</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link active" aria-current="page" href="{% url 'crops:services' %}">Services</a>
                     </li>
-                    <li class="nav-item">
-<<<<<<< HEAD
                         <a class="nav-link" href="{% url 'crops:cart_view' %}">
-=======
-                        <a class="nav-link" href="{% url 'crops:agritourism_list' %}">Agritourism</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'cart' %}">
->>>>>>> origin/ismaeel
-                            <i class="fas fa-shopping-cart"></i> Cart <span class="badge bg-danger cart-count">0</span>
+                            <i class="fas fa-shopping-cart"></i> 
+                            Cart 
+                            <span class="badge bg-danger cart-count">
+                                {{ request.session.cart|length|default:0 }}
+                            </span>
                         </a>
                     </li>
                     {% if user.is_authenticated %}
@@ -155,7 +151,6 @@
             </div>
         </div>
     </section>
-
     <section class="py-5" id="services-section">
         <div class="container">
             <div class="row mb-5 text-center">
@@ -222,34 +217,34 @@
             <div class="row g-4 justify-content-center">
                 <div class="col-lg-4 col-md-6">
                     <div class="testimonial-card text-center h-100">
-                        <img src="{% static 'images/abdul-rehman.jpg' %}" alt="Abdul Rehman" class="testimonial-img mb-4">
+                        <img src="{% static 'images/zafeer.jpg' %}" alt="Raja Zafeer" class="testimonial-img mb-4">
                         <p class="testimonial-text mb-3">
                             <i class="fas fa-quote-left quote-icon me-2"></i>Agribids helped me connect with buyers across Pakistan. My income has increased by 40% since joining.<i class="fas fa-quote-right quote-icon ms-2"></i>
                         </p>
-                        <h5 class="testimonial-author mb-1">Abdul Rehman</h5>
-                        <p class="testimonial-location">Punjab, Multan</p>
+                        <h5 class="testimonial-author mb-1">Raja Zafeer</h5>
+                        <p class="testimonial-location">Bagh, Kashmir</p>
                     </div>
                 </div>
 
                 <div class="col-lg-4 col-md-6">
                     <div class="testimonial-card text-center h-100">
-                        <img src="{% static 'images/fatima-bibi.jpg' %}" alt="Fatima Bibi" class="testimonial-img mb-4">
+                        <img src="{% static 'images/fatima.jpeg' %}" alt="Fatima Bibi" class="testimonial-img mb-4">
                         <p class="testimonial-text mb-3">
                             <i class="fas fa-quote-left quote-icon me-2"></i>I can now sell my organic vegetables directly to customers who appreciate quality. The platform is easy to use even for someone not tech-savvy.<i class="fas fa-quote-right quote-icon ms-2"></i>
                         </p>
                         <h5 class="testimonial-author mb-1">Fatima Bibi</h5>
-                        <p class="testimonial-location">Sindh, Larkana</p>
+                        <p class="testimonial-location">Islamabad, Pakistan</p>
                     </div>
                 </div>
 
                 <div class="col-lg-4 col-md-6">
                     <div class="testimonial-card text-center h-100">
-                        <img src="{% static 'images/muhammad-ali.jpg' %}" alt="Muhammad Ali" class="testimonial-img mb-4">
+                        <img src="{% static 'images/ismaee.jpg' %}" alt="Muhammad Ismaeel" class="testimonial-img mb-4">
                         <p class="testimonial-text mb-3">
                             <i class="fas fa-quote-left quote-icon me-2"></i>The agricultural services available through this platform have transformed my farming practices. My crop yield has improved significantly.<i class="fas fa-quote-right quote-icon ms-2"></i>
                         </p>
-                        <h5 class="testimonial-author mb-1">Muhammad Ali</h5>
-                        <p class="testimonial-location">KPK, Peshawar</p>
+                        <h5 class="testimonial-author mb-1">Muhammad Ismaeel</h5>
+                        <p class="testimonial-location">Panjab, Pakistain</p>
                     </div>
                 </div>
             </div>
@@ -266,18 +261,10 @@
                 <div class="col-md-4 mb-3">
                     <h5>Quick Links</h5>
                     <ul class="list-unstyled">
-<<<<<<< HEAD
                         <li><a href="{% url 'home' %}" class="text-white text-decoration-none">Home</a></li>
-                        <li><a href="{% url 'crops:crops_list' %}" class="text-white text-decoration-none">Crops</a></li>
+                        <li><a href="{% url 'crops:bidding_list' %}" class="text-white text-decoration-none">Marketplace</a></li>
                         <li><a href="{% url 'crops:services' %}" class="text-white text-decoration-none">Services</a></li>
                         <li><a href="{% url 'login' %}" class="text-white text-decoration-none">Login/Signup</a></li>
-=======
-                        <li><a href="{% url 'home' %}" class="text-white">Home</a></li>
-                        <li><a href="{% url 'crops:crops_list' %}" class="text-white">Crops</a></li>
-                        <li><a href="{% url 'services' %}" class="text-white">Services</a></li>
-                        <li><a href="{% url 'crops:agritourism_list' %}" class="text-white">Agritourism</a></li>
-                        <li><a href="{% url 'login' %}" class="text-white">Login/Signup</a></li>
->>>>>>> origin/ismaeel
                     </ul>
                 </div>
                 <div class="col-md-4 mb-3">
